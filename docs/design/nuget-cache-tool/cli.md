@@ -32,6 +32,7 @@ The `Context` unit exposes the following public API:
 | Member | Type | Description |
 | --- | --- | --- |
 | `Create(string[] args)` | static factory | Parses arguments and returns a configured `Context` instance |
+| | | (creates the folder of the `--log` file when it does not exist) |
 | `Version` | `bool` property | True when `--version` or `-v` was supplied |
 | `Help` | `bool` property | True when `--help`, `-h`, or `-?` was supplied |
 | `Silent` | `bool` property | True when `--silent` was supplied |
@@ -65,6 +66,7 @@ HelpCommand API details:
 | --- | --- | --- |
 | `Program` | Top-level unit (entry point) | Offers the arguments to `HelpCommand`, then creates `Context` |
 | `SelfTest` subsystem | Downstream | `Program` passes the `Context` it created (via CLI) to `Validation.Run` |
+| `Utilities` subsystem | Downstream | `Context` calls `PathHelpers.CreateParentDirectory` to create the log folder |
 | HelpCards (OTS) | Downstream | `HelpCommand` serves the help cards through the HelpCards library |
 
 Interaction details:
@@ -80,11 +82,16 @@ Interaction details:
 | Scenario | Behavior |
 | --- | --- |
 | Unknown or malformed argument | `Create()` throws `ArgumentException` with a message |
-| | identifying the unsupported argument |
+| | identifying the unsupported argument (no parameter-name suffix) |
 | `--log` flag without a value | `Create()` throws `ArgumentException` |
 | `--results` flag without a value | `Create()` throws `ArgumentException` |
+| Option of the tool given as the value of `--log`/`--results` | `Create()` throws `ArgumentException` |
 | Log file cannot be opened | `Create()` throws `InvalidOperationException` with the underlying I/O error message |
 | `WriteError()` called | Sets `ExitCode` to 1; writes message to stderr (and log file if open) |
 
+A log folder that cannot be created is reported as a log file that cannot be opened.
+
 Exit code semantics: `ExitCode` starts at 0 and is set to 1 on the first call to `WriteError()`.
-`Program` reads `context.ExitCode` as its return value after `Run()` completes.
+`Program` reads `context.ExitCode` as its return value after `Run()` completes. How these errors
+interact with `--silent` and `--log` is described under *Error reporting and `--silent`/`--log`* in
+the system design.

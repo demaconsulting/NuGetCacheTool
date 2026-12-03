@@ -10,7 +10,8 @@ System-level verification uses end-to-end integration tests that invoke the tool
 via the `Runner.Run` helper in `IntegrationTests.cs`. Each test exercises the full stack — argument
 parsing, dispatch, execution, and output — and validates both exit code and console output.
 
-The help tests use `Runner.RunInDirectory`, which runs the tool in a given working directory. The
+The help tests, and the test of `--log` followed by another option, use `Runner.RunInDirectory`,
+which runs the tool in a given working directory. The
 example-runner test gives the HelpCards example runner a delegate that runs every command example
 of the help cards against the built tool in the scratch folder of its card, after packing the demo
 package `Demo.Package` 1.0.0 from `TestData/HelpExamples/Demo.Package.nuspec` into the `feed`
@@ -62,6 +63,8 @@ The system-level integration test suite passes when all of the following conditi
 - No test scenario produces an unexpected exit code or output pattern.
 - The `help` command lists the help topics with exit code 0, and an unknown topic exits with
   code 2.
+- Missing folders of `--log` and `--results` files are created, and a folder that cannot be
+  created is reported as an `Error:` line with exit code 1.
 - Every command example in the help cards gives the exit code and output that its card states.
 - Every system-level requirement is covered by at least one passing scenario, per the ReqStream
   trace matrix.
@@ -157,10 +160,46 @@ passed.
 
 ### NuGetCacheTool_LogFile_InvalidFilenameProvided_ReturnsError
 
-**Scenario**: The `--log` flag is passed with an invalid file path
-`/nonexistent_dir_xyz_abc/invalid.log`.
+**Scenario**: The `--log` flag is passed with a path below an existing file
+(`<temp>/blocking.txt/invalid.log`), so the folder of the log file cannot be created; a folder
+that only does not exist yet would be created.
 
-**Expected**: Exit code non-zero; combined output contains "Error".
+**Expected**: Exit code 1; the combined output starts with `Error: Failed to open log file` and
+does not contain `Unexpected error`.
+
+### NuGetCacheTool_OutputFiles_MissingFolder_CreatesFolders
+
+**Scenario**: The `--validate` flag is combined with `--log` and `--results` paths below folders
+that do not exist (`<temp>/logs/tool.log` and `<temp>/results/validation.trx`).
+
+**Expected**: Exit code 0; the log file is written into the new folder and contains
+`Total Tests:`, and the TRX file is written into the new folder and contains `<TestRun`.
+
+### NuGetCacheTool_ResultsFile_FolderCannotBeCreated_ReportsError
+
+**Scenario**: The `--validate` flag is combined with a `--results` path whose folder is an
+existing file (`<temp>/blocking.txt/validation.trx`).
+
+**Expected**: Exit code 1; the self-tests run (the combined output contains `Total Tests:`), the
+combined output contains `Error: Failed to write results file:`, and it does not contain
+`Unexpected error`.
+
+### NuGetCacheTool_PackageCaching_InvalidNuGetConfig_ReportsError
+
+**Scenario**: The tool is run in its own process, in a working folder that holds a `nuget.config`
+that is not valid XML, to cache a package, with `NUGET_PACKAGES` removed from its environment.
+
+**Expected**: Exit code 1; the combined output contains `Error: NuGet.Config is not valid XML` and
+contains neither `Unexpected error` nor `Unhandled exception`. NuGet rejects the configuration
+before any feed is contacted, so no network is needed.
+
+### NuGetCacheTool_LogFile_FollowedByOption_ReportsMissingValue
+
+**Scenario**: The arguments `--log --silent` are passed in an empty working folder.
+
+**Expected**: Exit code 1; the combined output is exactly
+`Error: --log requires a filename argument` (no parameter-name suffix), and no file is created
+in the working folder.
 
 ### NuGetCacheTool_HelpTopics_HelpVerb_ListsTopics
 

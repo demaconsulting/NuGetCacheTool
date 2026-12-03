@@ -101,3 +101,24 @@ sections:
               confirming that all software units work correctly in the deployment environment.
             tests:
               - Program_Run_WithValidateFlag_RunsValidation
+
+          - id: NuGetCache-Program-ExpectedErrors
+            title: >-
+              The Program shall report a failure caused by arguments, files, input data, NuGet
+              configuration, or package feeds as a single `Error:` line on standard error and return
+              exit code 1.
+            justification: |
+              These failures come from what the user supplied or the environment, such as an invalid
+              nuget.config or a relative NUGET_PACKAGES path, so they are reported as a plain message
+              rather than as an unexpected error with a stack trace. Any other failure is still
+              reported as an unexpected error and re-thrown so the runtime records it.
+              The `Program_Main_*` tests verify the report and exit code end to end with an argument
+              failure, a file failure, and a NuGet configuration failure; the `Program_IsExpectedError_*`
+              tests verify which failure types take that same path, including `HttpRequestException`,
+              which would need a live network to raise end to end.
+            tests:
+              - Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName
+              - Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne
+              - Program_Main_WithRelativeNuGetPackages_ReportsErrorAndReturnsOne
+              - Program_IsExpectedError_ExpectedFailure_ReturnsTrue
+              - Program_IsExpectedError_UnexpectedFailure_ReturnsFalse

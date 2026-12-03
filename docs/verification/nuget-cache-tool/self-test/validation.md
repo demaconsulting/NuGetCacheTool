@@ -35,7 +35,8 @@ The Validation unit test suite passes when all of the following conditions are m
 
 - All test scenarios defined in `ValidationTests.cs` pass.
 - Results files are created at the expected path with syntactically valid TRX or JUnit XML
-  content.
+  content, including when the folder of the path does not exist yet.
+- Every line of the validation information table has the same width.
 - Every Validation unit requirement is covered by at least one passing scenario, per the
   ReqStream trace matrix.
 
@@ -74,6 +75,34 @@ the log file only.
 **Expected**: Log file contains "Total Tests:", "Passed:", and "Failed:".
 
 **Requirement coverage**: `NuGetCache-Validation-SelfValidation`.
+
+##### Validation_Run_InformationTable_AllRowsHaveSameWidth
+
+**Scenario**: `Validation.Run` is called with `["--silent", "--log", logFile]`; the information
+table is read from the log file.
+
+**Expected**: The table has seven lines (header, separator, and five values, including the time
+stamp), and every line has the same width.
+
+**Requirement coverage**: `NuGetCache-Validation-SelfValidation`.
+
+##### Validation_Run_ResultsFileInMissingFolder_WritesFile
+
+**Scenario**: `Validation.Run` is called with `["--silent", "--results", trxFile]`, where
+`trxFile` is below a folder that does not exist.
+
+**Expected**: The folder is created, the TRX file contains `<TestRun`, and exit code is 0.
+
+**Requirement coverage**: `NuGetCache-Validation-ResultsFile`.
+
+##### Validation_Run_ResultsFolderBlockedByFile_ReportsError
+
+**Scenario**: `Validation.Run` is called with `["--silent", "--log", logFile, "--results",
+trxFile]`, where the folder name of `trxFile` is taken by an existing file.
+
+**Expected**: Exit code 1; the log file contains `Error: Failed to write results file:`.
+
+**Requirement coverage**: `NuGetCache-Validation-ResultsFile`.
 
 ##### Validation_Run_CachePackageSelfTest_PassesWithRealCachedPackagePath
 

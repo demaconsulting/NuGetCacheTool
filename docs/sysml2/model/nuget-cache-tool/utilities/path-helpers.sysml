@@ -1,8 +1,8 @@
-package NuGetCacheTool {
+package NuGetCacheTool_PathHelpers {
     private import SoftwareItemMetadata::*;
 
     part def PathHelpers {
-        doc /* Safe path-combination utility that prevents path-traversal attacks. */
+        doc /* Path utility: safe path combination that prevents path-traversal attacks, and creation of the folder of an output file. */
 
         metadata info : SoftwareInfo {
             sourceFiles = ("src/DemaConsulting.NuGet.CacheTool/Utilities/PathHelpers.cs");

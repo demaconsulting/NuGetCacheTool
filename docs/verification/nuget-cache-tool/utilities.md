@@ -16,7 +16,8 @@ path-boundary enforcement flows end-to-end from `TemporaryDirectory.GetFilePath`
 | Dependency | Usage in Tests |
 | --- | --- |
 | `TemporaryDirectory` | Created directly; exercises directory creation, file-path resolution, and disposal. |
-| `PathHelpers` | Called directly via `SafePathCombine` in the path-safety scenario; also exercised |
+| `PathHelpers` | Called directly via `SafePathCombine` in the path-safety scenario and via |
+| | `SafePathCombine` and `CreateParentDirectory` in the output-file scenario; also exercised |
 | | indirectly through `TemporaryDirectory.GetFilePath` in all other scenarios. |
 | Real filesystem | All tests create and delete real directories under `Environment.CurrentDirectory`. |
 
@@ -86,6 +87,14 @@ as the base path and `"safe/child/file.txt"` as the relative component.
 
 **Expected**: The combined path resolves to a location within the base directory; the relative
 path between the absolute base and the absolute combined path contains no leading `..` components
-and is not rooted.
-
 **Requirement coverage**: `NuGetCache-Utilities-PathSafety`.
+
+#### Utilities_OutputFileWorkflow_MissingFolder_CreatesFolderForFile
+
+**Scenario**: An output file path below a folder that does not exist is built with
+`PathHelpers.SafePathCombine`, its folder is created with `PathHelpers.CreateParentDirectory`, and
+the file is written.
+
+**Expected**: The file can be read back from the new folder.
+
+**Requirement coverage**: `NuGetCache-Utilities-OutputFolder`.

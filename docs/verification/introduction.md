@@ -27,24 +27,18 @@ This document covers the verification design for the same software items describ
   - **PathHelpers** — safe path combination utilities
 - **Program** — entry point and execution orchestrator
 
-The following OTS items are covered, matching the *NuGet Cache Tool Software Design Document*:
+The following runtime OTS items are covered, matching the *NuGet Cache Tool Software Design Document*:
 
 - **DemaConsulting.NuGet.Caching** — integration and usage verification.
 - **DemaConsulting.TestResults** — integration and usage verification.
 - **DemaConsulting.HelpCards** — integration and usage verification.
-- **SysML2Tools** — integration and usage verification.
 
-`DemaConsulting.NuGet.Caching`, `DemaConsulting.TestResults`, and `DemaConsulting.HelpCards` are
-runtime OTS packages that this project's own source code integrates with directly, so each has requirement-linked,
-unit-level verification design here. `SysML2Tools` is invoked from `lint.ps1` and
-`.github/workflows/build.yaml` — build/pipeline-integrated rather than called by the shipped
-tool's runtime code — but it still has its own verification design here because it generates
-the SysML2 model and diagrams referenced by the design documentation. The remaining
-build-pipeline-only OTS tooling (BuildMark, FileAssert, Pandoc, ReqStream, ReviewMark,
-SarifMark, SonarMark, VersionMark, WeasyPrint, xUnit) is verified separately at a lighter
-evidence bar — pipeline-integration evidence rather than per-unit test scenarios — documented
-in *OTS Verification* (`docs/verification/ots.md`) rather than in this per-requirement
-verification design.
+These runtime OTS packages ship with the tool and are called directly by its source code, so each has
+requirement-linked verification design here. The OTS tools (BuildMark, CanvasNet, FileAssert, LintMark,
+Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark, SonarScanner, SysML2Tools, TextLint, VersionMark,
+WeasyPrint, xUnit, and YamlLint) never ship; they are verified by the evidence they produce in CI (their
+self-validation results, FileAssert assertions, or the test run itself), documented in *OTS Verification*
+(`docs/verification/ots.md`) and `docs/verification/ots/tools/`.
 
 The following topics are out of scope:
 
@@ -64,12 +58,13 @@ Each local software item has corresponding artifacts in parallel directory trees
 - Source: `src/DemaConsulting.NuGet.CacheTool/.../{Item}.cs`
 - Tests: `test/DemaConsulting.NuGet.CacheTool.Tests/.../{Item}Tests.cs`
 
-OTS items have integration/usage verification documentation parallel to system folders:
+Runtime OTS items have integration/usage verification documentation parallel to system folders:
 
-- Requirements: `docs/reqstream/ots/nuget-caching.yaml`, `docs/reqstream/ots/test-results.yaml`,
-  `docs/reqstream/ots/help-cards.yaml`, `docs/reqstream/ots/sysml2tools.yaml`
-- Verification: `docs/verification/ots/nuget-caching.md`, `docs/verification/ots/test-results.md`,
-  `docs/verification/ots/help-cards.md`, `docs/verification/ots/sysml2tools.md`
+- Requirements: `docs/reqstream/ots/{ots-name}.yaml`
+- Verification: `docs/verification/ots/{ots-name}.md`
+
+OTS tools have the same artifacts under `ots/tools/`: `docs/reqstream/ots/tools/{tool-name}.yaml` and
+`docs/verification/ots/tools/{tool-name}.md`.
 
 Review-sets: defined in `.reviewmark.yaml`
 

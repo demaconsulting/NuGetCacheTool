@@ -12,7 +12,7 @@ within each test to capture output and verify behavior independently of global s
 #### Dependencies
 
 No external dependencies are mocked. `Context` is tested by direct instantiation via
-`Context.Create`.
+`Context.Create`; it uses `PathHelpers` (Utilities subsystem) as it is to create the log folder.
 
 #### Test Environment
 
@@ -196,6 +196,59 @@ The Context unit test suite passes when all of the following conditions are met:
 
 **Scenario**: `context.WriteError` is called on a silent context.
 
-**Expected**: The message does not appear in stderr.
-
 **Requirement coverage**: `NuGetCache-Context-SilentOutput`.
+
+##### Context_Create_UnknownArgument_MessageHasNoParameterName
+
+**Scenario**: `Context.Create` is called with `["--unknown"]`.
+
+**Expected**: The `ArgumentException` message is exactly `Unsupported argument '--unknown'`, with
+no `(Parameter 'args')` suffix.
+
+**Requirement coverage**: `NuGetCache-Context-InvalidArguments-UnknownFlag`.
+
+##### Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException
+
+**Scenario**: `Context.Create` is called with `["--log", "--silent"]`.
+
+**Expected**: The option `--silent` is not taken as the file name; an `ArgumentException` with
+the message `--log requires a filename argument` is thrown.
+
+**Requirement coverage**: `NuGetCache-Context-InvalidArguments-MissingLogValue`.
+
+##### Context_Create_ResultsFlag_FollowedByOption_ThrowsArgumentException
+
+**Scenario**: `Context.Create` is called with `["--results", "--validate"]`.
+
+**Expected**: An `ArgumentException` with the message
+`--results requires a results filename argument` is thrown.
+
+**Requirement coverage**: `NuGetCache-Context-InvalidArguments-MissingResultsValue`.
+
+##### Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile
+
+**Scenario**: `Context.Create` is called with `["--results", "-results.trx"]`.
+
+**Expected**: A value that starts with `-` but is not an option of the tool is accepted;
+`context.ResultsFile` equals "-results.trx" and `ExitCode` is 0.
+
+**Requirement coverage**: `NuGetCache-Context-ArgumentParsing`.
+
+##### Context_Create_LogFlag_MissingFolder_CreatesLogFile
+
+**Scenario**: `Context.Create` is called with a `--log` path below a folder that does not exist,
+and `WriteLine` is called.
+
+**Expected**: The folder is created and the log file contains the message.
+
+**Requirement coverage**: `NuGetCache-Context-LogFile`.
+
+##### Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException
+
+**Scenario**: `Context.Create` is called with a `--log` path whose folder name is taken by an
+existing file.
+
+**Expected**: An `InvalidOperationException` whose message starts with `Failed to open log file`
+is thrown.
+
+**Requirement coverage**: `NuGetCache-Context-LogFile`.

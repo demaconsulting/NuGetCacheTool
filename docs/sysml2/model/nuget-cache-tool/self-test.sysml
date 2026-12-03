@@ -1,4 +1,5 @@
-package NuGetCacheTool {
+package NuGetCacheTool_SelfTestSubsystem {
+    public import NuGetCacheTool_Validation::*;
     private import SoftwareItemMetadata::*;
 
     part def SelfTestSubsystem {

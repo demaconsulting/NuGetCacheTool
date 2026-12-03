@@ -106,3 +106,57 @@ index and does not contain "Copyright"; exit code is 0.
 **Expected**: Exit code 1; error output contains "Error".
 
 **Requirement coverage**: `NuGetCache-Program-ErrorOutput`.
+
+#### Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName
+
+**Scenario**: `Program.Main` is called with `["--invalid-argument"]`.
+
+**Expected**: Exit code 1; standard error is exactly
+`Error: Unsupported argument '--invalid-argument'`, with no `(Parameter 'args')` suffix.
+
+**Requirement coverage**: `NuGetCache-Program-ExpectedErrors`.
+
+#### Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne
+
+**Scenario**: `Program.Main` is called with a `--log` path whose folder name is taken by an
+existing file.
+
+**Expected**: Exit code 1; standard error holds one line that starts with
+`Error: Failed to open log file`, confirming a file failure goes through the expected-error
+catch of `Main`.
+
+**Requirement coverage**: `NuGetCache-Program-ExpectedErrors`.
+
+#### Program_Main_WithRelativeNuGetPackages_ReportsErrorAndReturnsOne
+
+**Scenario**: `Program.Main` is called with a package argument while the `NUGET_PACKAGES`
+environment variable holds a relative path; the test restores the variable afterwards and runs in
+the `Sequential` collection because it changes the environment of the test process.
+
+**Expected**: Exit code 1; standard error holds one line that starts with
+`Error: 'NUGET_PACKAGES' must contain an absolute path` and no `Unexpected error`, confirming a
+NuGet configuration failure goes through the expected-error catch of `Main`. NuGet rejects the
+path before any feed is contacted, so no network is needed.
+
+**Requirement coverage**: `NuGetCache-Program-ExpectedErrors`.
+
+#### Program_IsExpectedError_ExpectedFailure_ReturnsTrue
+
+**Scenario**: `Program.IsExpectedError` is called with an `ArgumentException`,
+`InvalidOperationException`, `IOException`, `FileNotFoundException`,
+`DirectoryNotFoundException`, `UnauthorizedAccessException`, `FormatException`,
+`InvalidDataException`, `NuGetConfigurationException`, and `HttpRequestException`.
+
+**Expected**: It returns true for each. This verifies only the classification: these types take
+the expected-error catch of `Program.Main`, whose report and exit code are verified end to end by
+the two `Program_Main_*` error scenarios.
+
+**Requirement coverage**: `NuGetCache-Program-ExpectedErrors`.
+
+#### Program_IsExpectedError_UnexpectedFailure_ReturnsFalse
+
+**Scenario**: `Program.IsExpectedError` is called with a `NullReferenceException`.
+
+**Expected**: It returns false, so the failure stays on the unexpected-error path.
+
+**Requirement coverage**: `NuGetCache-Program-ExpectedErrors`.

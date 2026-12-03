@@ -3,7 +3,7 @@
 #
 # These requirements represent repository-level and process outcomes (test
 # infrastructure, build integrity, static analysis, peer review, documentation
-# generation, and requirements traceability) that are not part of the NuGet
+# generation, requirements traceability, and linting) that are not part of the NuGet
 # Cache Tool's externally observable behavior, but are required for the
 # repository to be considered releasable. They exist so the OTS (off-the-shelf)
 # process tooling requirements have a root to trace to, instead of being
@@ -97,6 +97,7 @@ sections:
           - NuGetCache-OTS-Pandoc
           - NuGetCache-OTS-WeasyPrint
           - NuGetCache-OTS-FileAssert
+          - NuGetCache-OTS-CanvasNet-PandocFilter
         tests:
           - Pandoc_BuildNotesHtml
           - Pandoc_DesignHtml
@@ -121,3 +122,24 @@ sections:
           - ReqStream_EnforcementMode
           - SysML2Tools_LintSelfTest
           - SysML2Tools_RenderSvgSelfTest
+
+      - id: NuGetCache-Quality-Linting
+        title: The repository shall lint its YAML, Markdown, and spelling on every CI run.
+        tags:
+          - quality
+        justification: |
+          Lint outcomes (well-formed YAML, consistent Markdown, and correct spelling) keep the
+          configuration and the compliance documents trustworthy for maintainers and reviewers,
+          not for tool callers. CI only lints and fails on findings; repairing fixable problems is
+          a local fix.ps1 step. This requirement roots the OTS requirements of the lint and
+          auto-fix tools so they are not orphaned.
+        children:
+          - NuGetCache-OTS-YamlLint-Lint
+          - NuGetCache-OTS-YamlLint-Fix
+          - NuGetCache-OTS-LintMark-Lint
+          - NuGetCache-OTS-LintMark-Fix
+          - NuGetCache-OTS-TextLint-SpellCheck
+        tests:
+          - YamlLintTool_LintDetectsProblems
+          - LintMark_ViolationsReported
+          - TextLintTool_CheckMisspelling

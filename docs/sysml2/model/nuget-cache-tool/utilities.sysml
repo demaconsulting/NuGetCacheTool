@@ -1,4 +1,6 @@
-package NuGetCacheTool {
+package NuGetCacheTool_UtilitiesSubsystem {
+    public import NuGetCacheTool_PathHelpers::*;
+    public import NuGetCacheTool_TemporaryDirectory::*;
     private import SoftwareItemMetadata::*;
 
     part def UtilitiesSubsystem {

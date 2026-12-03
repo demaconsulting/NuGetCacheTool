@@ -1,4 +1,4 @@
-package NuGetCacheTool {
+package NuGetCacheTool_Context {
     private import SoftwareItemMetadata::*;
 
     part def Context {

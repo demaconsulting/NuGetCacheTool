@@ -22,6 +22,7 @@ using System.Reflection;
 using DemaConsulting.NuGet.CacheTool.Cli;
 using DemaConsulting.NuGet.CacheTool.SelfTest;
 using DemaConsulting.NuGet.Caching;
+using NuGet.Configuration;
 
 namespace DemaConsulting.NuGet.CacheTool;
 
@@ -62,6 +63,9 @@ internal static class Program
     ///     The <c>help</c> command is answered first, by <see cref="HelpCommand"/>, before the
     ///     command-line options are parsed: <c>help</c> is a command and not an option, so
     ///     <see cref="Context.Create"/> would reject it. Its exit code is returned as is.
+    ///     Expected failures (see <see cref="IsExpectedError"/>) have their messages written to stderr as
+    ///     <c>Error: {message}</c>, and exit code 1 is returned without a stack trace. Any other exception
+    ///     is written to stderr and then re-thrown so that the runtime can record it in event logs.
     /// </remarks>
     /// <param name="args">Command-line arguments.</param>
     /// <returns>Exit code: 0 for success, non-zero for failure.</returns>
@@ -84,15 +88,9 @@ internal static class Program
             // Return the exit code from the context
             return context.ExitCode;
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
-            // Print expected argument exceptions to stderr and return error code
-            Console.Error.WriteLine($"Error: {ex.Message}");
-            return 1;
-        }
-        catch (InvalidOperationException ex)
-        {
-            // Print expected operation exceptions to stderr and return error code
+            // Print expected failures (bad arguments, file, configuration, or network problems) and return error code
             Console.Error.WriteLine($"Error: {ex.Message}");
             return 1;
         }
@@ -103,6 +101,33 @@ internal static class Program
             throw;
         }
     }
+
+    /// <summary>
+    ///     Determines whether an exception is an expected failure that is reported as a plain error.
+    /// </summary>
+    /// <param name="ex">The exception that reached <see cref="Main"/>. Must not be null.</param>
+    /// <returns>
+    ///     <see langword="true"/> for argument and operation errors, file-system errors
+    ///     (<see cref="IOException"/> and its subclasses, <see cref="UnauthorizedAccessException"/>), bad-data
+    ///     errors (<see cref="FormatException"/>, <see cref="InvalidDataException"/>), NuGet configuration
+    ///     errors (<see cref="NuGetConfigurationException"/>, such as an invalid <c>nuget.config</c> or a
+    ///     relative <c>NUGET_PACKAGES</c> path), and network errors (<see cref="HttpRequestException"/>);
+    ///     otherwise <see langword="false"/>.
+    /// </returns>
+    /// <remarks>
+    ///     These failures come from what the user supplied or the environment (arguments, files,
+    ///     configuration, feeds), so a one-line <c>Error:</c> message and exit code 1 serve the user better
+    ///     than a stack trace and a runtime crash code. Stateless and thread-safe.
+    /// </remarks>
+    internal static bool IsExpectedError(Exception ex) =>
+        ex is ArgumentException
+            or InvalidOperationException
+            or IOException
+            or UnauthorizedAccessException
+            or FormatException
+            or InvalidDataException
+            or NuGetConfigurationException
+            or HttpRequestException;
 
     /// <summary>
     ///     Runs the program logic based on the provided context.

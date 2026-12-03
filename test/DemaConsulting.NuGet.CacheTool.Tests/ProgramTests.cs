@@ -19,6 +19,8 @@
 // SOFTWARE.
 
 using DemaConsulting.NuGet.CacheTool.Cli;
+using DemaConsulting.NuGet.CacheTool.Utilities;
+using NuGet.Configuration;
 
 namespace DemaConsulting.NuGet.CacheTool.Tests;
 
@@ -254,6 +256,151 @@ public class ProgramTests
         {
             Console.SetOut(originalOut);
             Console.SetError(originalError);
+        }
+    }
+
+    /// <summary>
+    ///     Test that Main prints an argument error as exactly 'Error: ' and the intended message.
+    /// </summary>
+    [Fact]
+    public void Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName()
+    {
+        // Arrange: capture stderr
+        var originalError = Console.Error;
+        try
+        {
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+
+            // Act: invoke Main with an invalid argument
+            var result = Program.Main(["--invalid-argument"]);
+
+            // Assert: exit code 1 and the message carries no "(Parameter 'args')" suffix
+            Assert.Equal(1, result);
+            Assert.Equal("Error: Unsupported argument '--invalid-argument'", errWriter.ToString().Trim());
+        }
+        finally
+        {
+            Console.SetError(originalError);
+        }
+    }
+
+    /// <summary>
+    ///     Test that Main reports a file failure (a log file that cannot be opened) as one 'Error:' line with exit code 1.
+    /// </summary>
+    [Fact]
+    public void Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: an existing file that stands where the folder of the log file must be; capture stderr
+        using var temporaryDirectory = new TemporaryDirectory();
+        var blockingFile = Path.Combine(temporaryDirectory.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        var originalError = Console.Error;
+        try
+        {
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+
+            // Act: invoke Main with a log file that cannot be created
+            var result = Program.Main(["--log", Path.Combine(blockingFile, "tool.log")]);
+
+            // Assert: Main's expected-error catch printed one 'Error:' line and returned 1
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, result);
+            Assert.StartsWith("Error: Failed to open log file", error);
+            Assert.Single(error.Split('\n'));
+        }
+        finally
+        {
+            Console.SetError(originalError);
+        }
+    }
+
+    /// <summary>
+    ///     Test that the classification used by Main's expected-error catch includes every argument, file,
+    ///     data, NuGet configuration, and network failure type.
+    /// </summary>
+    /// <remarks>
+    ///     Only the classification is verified here. Main's catch, stderr format, and exit code are verified
+    ///     end to end by the Program_Main_* tests, with an argument failure and a file failure.
+    /// </remarks>
+    [Fact]
+    public void Program_IsExpectedError_ExpectedFailure_ReturnsTrue()
+    {
+        // Arrange: one failure of every expected kind, including IOException subclasses
+        Exception[] failures =
+        [
+            new ArgumentException("message"),
+            new InvalidOperationException("message"),
+            new IOException("message"),
+            new FileNotFoundException("message"),
+            new DirectoryNotFoundException("message"),
+            new UnauthorizedAccessException("message"),
+            new FormatException("message"),
+            new InvalidDataException("message"),
+            new NuGetConfigurationException("message"),
+            new HttpRequestException("message")
+        ];
+
+        // Act & Assert: each is classed as an expected error
+        Assert.All(failures, failure => Assert.True(Program.IsExpectedError(failure), failure.GetType().Name));
+    }
+
+    /// <summary>
+    ///     Test that a programming fault is not classed as an expected error.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_UnexpectedFailure_ReturnsFalse()
+    {
+        // Arrange: a failure that indicates a defect, not bad input
+        var exception = new NullReferenceException("message");
+
+        // Act: classify the failure
+        var expected = Program.IsExpectedError(exception);
+
+        // Assert: it is not classed as expected, so it stays on the unexpected-error path
+        Assert.False(expected);
+    }
+
+    /// <summary>
+    ///     Test that Main reports a NuGet configuration failure (a relative NUGET_PACKAGES path) as one
+    ///     'Error:' line with exit code 1 instead of an unexpected error.
+    /// </summary>
+    /// <remarks>
+    ///     This test changes the NUGET_PACKAGES environment variable of the test process, so the class is in
+    ///     the Sequential collection and the original value is restored afterwards. The configuration is
+    ///     rejected before any feed is contacted, so the test needs no network.
+    /// </remarks>
+    [Fact]
+    public void Program_Main_WithRelativeNuGetPackages_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: a relative NUGET_PACKAGES path, which NuGet rejects; capture stdout and stderr
+        var originalPackages = Environment.GetEnvironmentVariable("NUGET_PACKAGES");
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        try
+        {
+            Environment.SetEnvironmentVariable("NUGET_PACKAGES", "relative-cache");
+            using var outWriter = new StringWriter();
+            using var errWriter = new StringWriter();
+            Console.SetOut(outWriter);
+            Console.SetError(errWriter);
+
+            // Act: invoke Main to cache a package
+            var result = Program.Main(["Newtonsoft.Json:13.0.3"]);
+
+            // Assert: Main's expected-error catch printed one 'Error:' line and returned 1
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, result);
+            Assert.StartsWith("Error: 'NUGET_PACKAGES' must contain an absolute path", error);
+            Assert.DoesNotContain("Unexpected error", error);
+            Assert.Single(error.Split('\n'));
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+            Environment.SetEnvironmentVariable("NUGET_PACKAGES", originalPackages);
         }
     }
 }

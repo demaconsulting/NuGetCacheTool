@@ -159,4 +159,22 @@ public class UtilitiesTests
             check.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal),
             $"Combined path '{combined}' must stay within base '{basePath}'");
     }
+
+    /// <summary>
+    ///     Test that the utilities prepare an output file path in a folder that does not exist yet.
+    /// </summary>
+    [Fact]
+    public void Utilities_OutputFileWorkflow_MissingFolder_CreatesFolderForFile()
+    {
+        // Arrange: a safe output path below a folder that does not exist
+        using var temporaryDirectory = new TemporaryDirectory();
+        var outputFile = PathHelpers.SafePathCombine(temporaryDirectory.DirectoryPath, "reports/result.txt");
+
+        // Act: create the folder of the output file, then write the file
+        PathHelpers.CreateParentDirectory(outputFile);
+        File.WriteAllText(outputFile, "result");
+
+        // Assert: the file was written into the new folder
+        Assert.Equal("result", File.ReadAllText(outputFile));
+    }
 }

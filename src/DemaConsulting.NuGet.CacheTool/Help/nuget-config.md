@@ -94,8 +94,8 @@ overrides both.
 
 **NUGET_PACKAGES.** The value must be an absolute path. A relative path,
 such as `.offline-cache`, stops the tool before it caches anything: it
-prints `Unexpected error: 'NUGET_PACKAGES' must contain an absolute path`
-and an unhandled exception, and exits with a code other than 0, 1, or 2.
+prints `Error: 'NUGET_PACKAGES' must contain an absolute path ...` and
+exits 1.
 Build the path from an absolute folder: `$PWD/.offline-cache` in a
 shell, as in [[#env-cache]], or `${{ github.workspace }}/.offline-cache`
 in GitHub Actions. Set the variable only on the command or CI step that

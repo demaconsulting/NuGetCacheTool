@@ -26,6 +26,7 @@ sections:
                   - Context_Create_SilentFlag_SetsSilentTrue
                   - Context_Create_ValidateFlag_SetsValidateTrue
                   - Context_Create_ResultsFlag_SetsResultsFile
+                  - Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile
                   - Context_Create_LogFlag_OpensLogFile
                   - Context_Create_PackageArgument_AddsToPackagesList
 
@@ -45,10 +46,14 @@ sections:
                 title: The Context class shall write output to a log file when --log is specified.
                 justification: |
                   Provides persistent logging for debugging and audit trails. The log file
-                  captures all output (standard and error) regardless of silent mode.
+                  captures all output (standard and error) regardless of silent mode. The folder
+                  of the log file is created when it does not exist; a folder that cannot be
+                  created, or a file that cannot be opened, is reported as an error.
                 tests:
                   - Context_Create_LogFlag_OpensLogFile
                   - Context_WriteError_WritesToLogFile
+                  - Context_Create_LogFlag_MissingFolder_CreatesLogFile
+                  - Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException
 
               - id: NuGetCache-Context-ErrorOutput
                 title: The Context class shall write error messages to stderr when an error occurs and silent mode is not active.
@@ -75,22 +80,31 @@ sections:
                   mistakes and prevents silent misconfiguration.
                 tests:
                   - Context_Create_UnknownArgument_ThrowsArgumentException
+                  - Context_Create_UnknownArgument_MessageHasNoParameterName
 
               - id: NuGetCache-Context-InvalidArguments-MissingLogValue
-                title: The Context class shall reject the --log flag when no file path value follows it.
+                title: >-
+                  The Context class shall reject the --log flag when no file path value follows it,
+                  including when another option of the tool follows it in place of the value.
                 justification: |
                   Providing clear feedback when --log is supplied without a value helps users
-                  quickly correct mistakes and prevents silent misconfiguration.
+                  quickly correct mistakes and prevents silent misconfiguration, such as
+                  `--log --silent` writing a log file named `--silent`.
                 tests:
                   - Context_Create_LogFlag_WithoutValue_ThrowsArgumentException
+                  - Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException
 
               - id: NuGetCache-Context-InvalidArguments-MissingResultsValue
-                title: The Context class shall reject the --results flag when no file path value follows it.
+                title: >-
+                  The Context class shall reject the --results flag when no file path value follows it,
+                  including when another option of the tool follows it in place of the value.
                 justification: |
                   Providing clear feedback when --results is supplied without a value helps users
-                  quickly correct mistakes and prevents silent misconfiguration.
+                  quickly correct mistakes and prevents silent misconfiguration. A value that starts
+                  with `-` but is not an option of the tool is still accepted as a file name.
                 tests:
                   - Context_Create_ResultsFlag_WithoutValue_ThrowsArgumentException
+                  - Context_Create_ResultsFlag_FollowedByOption_ThrowsArgumentException
 
               - id: NuGetCache-Context-InvalidArguments-MalformedPackage
                 title: The Context class shall reject a package argument that does not contain a colon separator.

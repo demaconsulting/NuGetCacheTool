@@ -22,6 +22,8 @@ sections:
           - NuGetCache-Sys-InvalidArguments
           - NuGetCache-Sys-ExitCode
           - NuGetCache-Sys-StderrOutput
+          - NuGetCache-Sys-ErrorReporting
+          - NuGetCache-Sys-OutputFolder
           - NuGetCache-Sys-SilentLogInteraction
           - NuGetCache-Sys-PathSafety
           - NuGetCache-Sys-AlreadyCached
@@ -159,6 +161,7 @@ sections:
           - NuGetCache-Cli-InvalidArguments-MissingResultsValue
         tests:
           - NuGetCacheTool_ErrorHandling_UnknownArgumentProvided_ReturnsError
+          - NuGetCacheTool_LogFile_FollowedByOption_ReportsMissingValue
 
       - id: NuGetCache-Sys-ExitCode
         title: >-
@@ -194,6 +197,42 @@ sections:
         tests:
           - NuGetCacheTool_PackageCaching_NonexistentPackageProvided_ReturnsError
           - NuGetCacheTool_ErrorHandling_UnknownArgumentProvided_ReturnsError
+
+      - id: NuGetCache-Sys-ErrorReporting
+        title: >-
+          The NuGet Cache Tool shall report an expected failure, such as an invalid argument, a file
+          that cannot be written, or an invalid NuGet configuration, as an `Error:` message with exit
+          code 1 instead of crashing.
+        tags:
+          - system
+        justification: |
+          A one-line message that names the problem lets users correct their input, and exit
+          code 1 lets CI/CD pipelines detect the failure. A stack trace or a runtime crash code
+          hides the cause and looks like a defect in the tool.
+        children:
+          - NuGetCache-Program-ExpectedErrors
+        tests:
+          - NuGetCacheTool_LogFile_FollowedByOption_ReportsMissingValue
+          - NuGetCacheTool_LogFile_InvalidFilenameProvided_ReturnsError
+          - NuGetCacheTool_ResultsFile_FolderCannotBeCreated_ReportsError
+          - NuGetCacheTool_PackageCaching_InvalidNuGetConfig_ReportsError
+
+      - id: NuGetCache-Sys-OutputFolder
+        title: >-
+          The NuGet Cache Tool shall create the missing folder of a log or results file before writing
+          it, and report an error with exit code 1 when the folder cannot be created.
+        tags:
+          - system
+        justification: |
+          Users and CI pipelines commonly direct output into a folder that a later step collects,
+          such as `artifacts/logs/`. Creating the folder is the conventional behavior of
+          command-line tools; failing with an unhandled exception would lose the run's evidence.
+        children:
+          - NuGetCache-Utilities-OutputFolder
+        tests:
+          - NuGetCacheTool_OutputFiles_MissingFolder_CreatesFolders
+          - NuGetCacheTool_LogFile_InvalidFilenameProvided_ReturnsError
+          - NuGetCacheTool_ResultsFile_FolderCannotBeCreated_ReportsError
 
       - id: NuGetCache-Sys-SilentLogInteraction
         title: >-

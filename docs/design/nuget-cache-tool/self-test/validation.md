@@ -18,7 +18,8 @@ execution:
 | `testResults` (local) | `DemaConsulting.TestResults.TestResults` | Pass/fail records added by `RunValidationTest` |
 
 `Validation` itself is a static class with no persistent instance state; the
-`testResults` container is scoped to a single `Run` invocation.
+`testResults` container is scoped to a single `Run` invocation. Its only constant is
+`MinimumValueWidth` (`int`, 50): the minimum width of the value column of the information table.
 
 #### Key Methods
 
@@ -30,9 +31,33 @@ Executes all self-validation tests and optionally writes results to the file spe
 - **Postconditions**: all three tests executed; pass/fail summary written via `context.WriteLine` (the `Failed` line is
   instead written via `context.WriteError` when the failed count is greater than zero); results file written if
   `context.ResultsFile` is non-null and has a supported extension
-- **Algorithm**: (1) create `testResults` container; (2) call `RunVersionTest`, `RunHelpTest`, `RunCachePackageTest`
-  unconditionally; (3) write summary; (4) if `ResultsFile` is non-null, write TRX (`.trx`) or JUnit XML (`.xml`) via the
-  appropriate serializer; unsupported extensions call `context.WriteError`
+- **Algorithm**: (1) call `PrintValidationHeader`; (2) create `testResults` container; (3) call `RunVersionTest`,
+  `RunHelpTest`, `RunCachePackageTest` unconditionally; (4) write summary; (5) if `ResultsFile` is non-null, call
+  `WriteResultsFile`
+
+##### PrintValidationHeader(Context context)
+
+Writes the report heading and the information table.
+
+- **Preconditions**: `context` is non-null
+- **Postconditions**: the heading and a two-column Markdown table of the tool version, machine name, OS version,
+  .NET runtime, and UTC time stamp are written via `context.WriteLine`
+- **Algorithm**: (1) collect the rows; (2) compute the name column width as the longest of `Information` and the
+  row names, and the value column width as the larger of `MinimumValueWidth` and the longest value; (3) write the
+  header, the separator, and every row padded to those widths, so all lines of the table have one width
+
+##### WriteResultsFile(Context context, TestResults testResults)
+
+Writes the results file named by `context.ResultsFile`.
+
+- **Preconditions**: `context.ResultsFile` is non-null
+- **Postconditions**: the file is written in the format chosen by its extension, or an error is reported via
+  `context.WriteError`
+- **Algorithm**: (1) choose TRX (`.trx`) or JUnit XML (`.xml`) from the extension; any other extension calls
+  `context.WriteError` and returns without writing; (2) call `PathHelpers.CreateParentDirectory` so the folder of
+  the results file is created when it does not exist; (3) write the file. Folder-creation and file-write exceptions
+  are caught by a broad `catch (Exception)` and reported via `context.WriteError` as
+  `Error: Failed to write results file: {message}`
 
 ##### RunValidationTest(Context context, TestResults testResults, string testName, string displayName, string[] additionalArgs, Func\<string, string?\> validator)
 
@@ -112,12 +137,16 @@ After all tests complete, `Validation.Run` writes the results file if
 - `.xml` extension → serialized using `JUnitSerializer`
 - any other extension → treated as an error (unsupported results file extension)
 
+Before the file is written, its folder is created with `PathHelpers.CreateParentDirectory` when it
+does not exist.
+
 #### Dependencies
 
 | Dependency | Usage |
 | --- | --- |
 | `Context` | Provides `ResultsFile` path and output methods |
 | `PathHelpers` (Utilities subsystem) | `SafePathCombine` builds temp log paths via `TemporaryDirectory.GetFilePath` |
+| | `CreateParentDirectory` creates the folder of the results file |
 | `TemporaryDirectory` | Creates and manages an isolated temporary directory for each `RunValidationTest` |
 | `Program` | Called in-process; `RunValidationTest` calls `Program.Run(testContext)` for each test |
 | `DemaConsulting.TestResults` (OTS) | `TrxSerializer`, `JUnitSerializer` for result output |
@@ -134,6 +163,7 @@ other callers of `Validation` in production code.
 | A self-validation test assertion fails | `RunValidationTest` records a failed `TestResult` and continues |
 | `Program.Run` throws an exception | `RunValidationTest` catches it, records a failed `TestResult`, and continues |
 | `context.ResultsFile` extension is not `.trx` or `.xml` | `Run` calls `context.WriteError`; no file is written |
+| Results folder or file cannot be written | `WriteResultsFile` calls `context.WriteError` |
 | `context.ResultsFile` is null | Results file writing is skipped entirely |
 
 Error handling details:

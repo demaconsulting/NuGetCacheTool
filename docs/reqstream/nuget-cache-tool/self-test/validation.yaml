@@ -27,6 +27,7 @@ sections:
                   - Validation_ValidateCachePackagePath_WrongPackageId_ReturnsError
                   - Validation_ValidateCachePackagePath_NoParentDirectory_ReturnsError
                   - Validation_ValidateCachePackagePath_BareRelativeName_ReturnsError
+                  - Validation_Run_InformationTable_AllRowsHaveSameWidth
 
               - id: NuGetCache-Validation-ResultsFile
                 title: The Validation class shall write validation results to a file in TRX or JUnit format.
@@ -34,7 +35,9 @@ sections:
                   Enables integration with CI/CD systems that expect standard test result formats,
                   allowing self-validation outcomes to feed into requirements traceability pipelines.
                   The --results flag specifies the output file; .trx produces TRX format, .xml produces
-                  JUnit XML. An unsupported extension results in an error.
+                  JUnit XML. An unsupported extension results in an error. The folder of the results
+                  file is created when it does not exist; a folder that cannot be created, or a file
+                  that cannot be written, results in an error.
                 children:
                   - NuGetCache-OTS-TestResults-Trx
                   - NuGetCache-OTS-TestResults-JUnit
@@ -42,3 +45,5 @@ sections:
                   - Validation_Run_TrxResultsRequested_WritesTrxFile
                   - Validation_Run_JUnitResultsRequested_WritesJUnitFile
                   - Validation_Run_UnsupportedResultsFormat_ReportsError
+                  - Validation_Run_ResultsFileInMissingFolder_WritesFile
+                  - Validation_Run_ResultsFolderBlockedByFile_ReportsError

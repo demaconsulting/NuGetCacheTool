@@ -62,8 +62,8 @@ every test passes.
 **Results files.** `--results <file>` also writes the outcome; the
 extension chooses the format. `.trx` writes a Visual Studio TRX file and
 `.xml` writes JUnit XML, both readable by CI test-report tasks. Any other
-extension is an error after the tests ran. The folder of the file must
-exist. Without `--validate`, `--results` is ignored.
+extension is an error after the tests ran. A missing folder of the file
+is created. Without `--validate`, `--results` is ignored.
 
 **Evidence.** The `--results` file records each test under a stable name,
 `NuGetCache_VersionDisplay`, `NuGetCache_HelpDisplay`, and

@@ -1,18 +1,7 @@
 package OtsDependencies {
     private import SoftwareItemMetadata::*;
 
-    doc
-    /*
-     * Off-the-shelf (OTS) dependencies used by NuGetCacheTool.
-     *
-     * This package models only OTS items that are runtime dependencies of the shipped
-     * NuGetCacheTool binary. Build-time/pipeline-only OTS tooling (e.g. BuildMark, FileAssert,
-     * Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark, SysML2Tools, VersionMark, WeasyPrint,
-     * xUnit) is intentionally NOT modeled here as a structural part, because this model
-     * represents the shipped system's runtime composition, not its build tooling. Those items
-     * remain fully documented via their own docs/reqstream, docs/design, and
-     * docs/verification OTS artifacts and OTS-{Name} review-sets in .reviewmark.yaml.
-     */
+    doc /* Off-the-shelf (OTS) runtime dependencies that ship with NuGetCacheTool. */
 
     part def NuGetCaching {
         doc /* OTS: DemaConsulting.NuGet.Caching. */
