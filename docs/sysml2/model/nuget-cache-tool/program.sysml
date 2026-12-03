@@ -1,4 +1,4 @@
-package NuGetCacheTool {
+package NuGetCacheTool_Program {
     private import SoftwareItemMetadata::*;
 
     part def Program {
@@ -12,4 +12,7 @@ package NuGetCacheTool {
             requirementFiles = ("docs/reqstream/nuget-cache-tool/program.yaml");
         }
     }
+
+    // Ensures each requested package is in the global packages folder
+    dependency Program to OtsDependencies::NuGetCaching;
 }

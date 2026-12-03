@@ -1,4 +1,4 @@
-package NuGetCacheTool {
+package NuGetCacheTool_TemporaryDirectory {
     private import SoftwareItemMetadata::*;
 
     part def TemporaryDirectory {

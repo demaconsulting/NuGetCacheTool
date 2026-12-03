@@ -1,4 +1,4 @@
-package NuGetCacheTool {
+package NuGetCacheTool_Validation {
     private import SoftwareItemMetadata::*;
 
     part def Validation {
@@ -12,4 +12,7 @@ package NuGetCacheTool {
             requirementFiles = ("docs/reqstream/nuget-cache-tool/self-test/validation.yaml");
         }
     }
+
+    // Writes the self-validation results as TRX or JUnit XML
+    dependency Validation to OtsDependencies::TestResults;
 }

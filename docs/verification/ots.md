@@ -2,8 +2,8 @@
 
 This section documents the verification evidence for Off-The-Shelf (OTS) software items used by
 the NuGet Cache Tool. Each OTS item has a dedicated verification document in `docs/verification/ots/`
-that identifies the required functionality, verification approach, and references to published
-compliance evidence.
+(`docs/verification/ots/tools/` for OTS tools) that identifies the required functionality,
+verification approach, and references to published compliance evidence.
 
 ## Verification Strategy
 
@@ -42,19 +42,37 @@ When an OTS item is upgraded to a new version:
 
 ## OTS Items
 
+### Runtime OTS Items
+
+Runtime OTS items ship with the tool and are verified by its integration and unit tests.
+
 | OTS Item | Verification Document |
 | --- | --- |
-| BuildMark | ots/buildmark.md |
-| FileAssert | ots/fileassert.md |
 | DemaConsulting.HelpCards | ots/help-cards.md |
 | DemaConsulting.NuGet.Caching | ots/nuget-caching.md |
-| Pandoc | ots/pandoc.md |
-| ReqStream | ots/reqstream.md |
-| ReviewMark | ots/reviewmark.md |
-| SarifMark | ots/sarifmark.md |
-| SonarMark | ots/sonarmark.md |
-| SysML2Tools | ots/sysml2tools.md |
 | DemaConsulting.TestResults | ots/test-results.md |
-| VersionMark | ots/versionmark.md |
-| WeasyPrint | ots/weasyprint.md |
-| xUnit | ots/xunit.md |
+
+### OTS Tools
+
+OTS tools never ship. They are verified by the evidence they produce in CI: their own self-validation
+results where the tool supports `--validate`, FileAssert assertions on what they produce, or, for xUnit,
+the test run itself.
+
+| OTS Tool | Verification Document |
+| --- | --- |
+| BuildMark | ots/tools/buildmark.md |
+| CanvasNet | ots/tools/canvasnet.md |
+| FileAssert | ots/tools/fileassert.md |
+| LintMark | ots/tools/lintmark.md |
+| Pandoc | ots/tools/pandoc.md |
+| ReqStream | ots/tools/reqstream.md |
+| ReviewMark | ots/tools/reviewmark.md |
+| SarifMark | ots/tools/sarifmark.md |
+| SonarMark | ots/tools/sonarmark.md |
+| SonarScanner | ots/tools/sonarscanner.md |
+| SysML2Tools | ots/tools/sysml2tools.md |
+| TextLint | ots/tools/textlint.md |
+| VersionMark | ots/tools/versionmark.md |
+| WeasyPrint | ots/tools/weasyprint.md |
+| xUnit | ots/tools/xunit.md |
+| YamlLint | ots/tools/yamllint.md |

@@ -84,24 +84,49 @@ The pipeline additionally exercises `SysML2Tools` against the real NuGetCacheToo
 
 ## Integration Strategy
 
-The NuGet Cache Tool integrates four OTS (off-the-shelf) software items:
+### Runtime OTS Items
 
-| OTS Item | Package | Purpose |
+Runtime OTS items are linked into the tool and ship with it. They are parts of the system in
+`docs/sysml2/model/ots.sysml`, and each unit that uses one declares a dependency on it:
+
+| OTS Package | Purpose | Used by |
 | --- | --- | --- |
-| DemaConsulting.NuGet.Caching | `DemaConsulting.NuGet.Caching` | NuGet package caching to the global packages folder |
-| DemaConsulting.TestResults | `DemaConsulting.TestResults` | Serializes self-validation results to TRX and JUnit XML |
-| DemaConsulting.HelpCards | `DemaConsulting.HelpCards` | Serves the built-in `help` command from embedded help cards |
-| SysML2Tools | `demaconsulting.sysml2tools.tool` | Validates the SysML2 model and renders its views to SVG diagrams |
+| `DemaConsulting.NuGet.Caching` | NuGet package caching to the global packages folder | `Program` |
+| `DemaConsulting.TestResults` | Serializes self-validation results to TRX and JUnit XML | `Validation` |
+| `DemaConsulting.HelpCards` | Serves the built-in `help` command from embedded help cards | `HelpCommand` |
 
-`DemaConsulting.NuGet.Caching`, `DemaConsulting.TestResults`, and `DemaConsulting.HelpCards` are
-consumed as NuGet packages declared in the main project file
+They are consumed as NuGet packages declared in the main project file
 (`src/DemaConsulting.NuGet.CacheTool/DemaConsulting.NuGet.CacheTool.csproj`).
 No wrapper layers or abstraction interfaces are introduced; the OTS APIs are called
-directly from the units that need them. `SysML2Tools` is instead installed as a dotnet local
-tool via `.config/dotnet-tools.json` and invoked directly from `lint.ps1` and `build.yaml`.
+directly from the units that need them. See *DemaConsulting.NuGet.Caching Integration Design*,
+*DemaConsulting.TestResults Integration Design*, and *DemaConsulting.HelpCards Integration Design*.
 
-OTS items are verified by integration-test evidence from the CI/CD pipeline. Each
-OTS item's verification document lists the integration test scenarios that demonstrate
-the item functions correctly in the deployment environment — see
-*DemaConsulting.NuGet.Caching Integration Design*, *DemaConsulting.TestResults Integration Design*,
-*DemaConsulting.HelpCards Integration Design*, and *SysML2Tools OTS Design*.
+### OTS Tools
+
+OTS tools build, test, lint, and document the tool but never ship. They are installed as dotnet
+local tools from `.config/dotnet-tools.json` (xUnit as test-project packages) and are parts of the
+`Toolchain` in `docs/sysml2/model/tools.sysml`. Their requirements and verification documents are
+in `ots/tools/`; SysML2Tools, which generates the diagrams of this document, also has a design
+document there (*SysML2Tools OTS Design*):
+
+![OTS Tools](ToolchainView.svg)
+
+- BuildMark — build-notes documentation tool
+- CanvasNet — diagram rendering Pandoc filter
+- FileAssert — document assertion tool
+- LintMark — Markdown lint and auto-fix tool
+- Pandoc — Markdown-to-HTML conversion tool
+- ReqStream — requirements traceability tool
+- ReviewMark — file review enforcement tool
+- SarifMark — SARIF report conversion tool
+- SonarMark — SonarCloud quality report tool
+- SonarScanner — SonarCloud static analysis scanner
+- SysML2Tools — architecture model validation and diagram rendering tool
+- TextLint — spell-checking tool
+- VersionMark — tool-version documentation tool
+- WeasyPrint — HTML-to-PDF conversion tool
+- xUnit — unit-testing framework
+- YamlLint — YAML lint and auto-fix tool
+
+OTS items are verified by evidence from the CI/CD pipeline. Each OTS item's verification document
+lists the scenarios that demonstrate the item functions correctly in the deployment environment.

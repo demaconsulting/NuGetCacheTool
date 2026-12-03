@@ -1,4 +1,6 @@
-package NuGetCacheTool {
+package NuGetCacheTool_CliSubsystem {
+    public import NuGetCacheTool_Context::*;
+    public import NuGetCacheTool_HelpCommand::*;
     private import SoftwareItemMetadata::*;
 
     part def CliSubsystem {

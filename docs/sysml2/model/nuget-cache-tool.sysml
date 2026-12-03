@@ -1,6 +1,10 @@
 package NuGetCacheTool {
+    public import NuGetCacheTool_Program::*;
+    public import NuGetCacheTool_CliSubsystem::*;
+    public import NuGetCacheTool_SelfTestSubsystem::*;
+    public import NuGetCacheTool_UtilitiesSubsystem::*;
     private import SoftwareItemMetadata::*;
-    import OtsDependencies::*;
+    private import OtsDependencies::*;
 
     doc
     /*

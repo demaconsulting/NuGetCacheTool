@@ -15,14 +15,17 @@ Local items:
 
 - **NuGetCacheTool**: system, subsystem, and unit design for all local components.
 
-OTS items:
+Runtime OTS items:
 
 - **DemaConsulting.NuGet.Caching**: integration and usage design.
 - **DemaConsulting.TestResults**: integration and usage design.
 - **DemaConsulting.HelpCards**: integration and usage design.
-- **SysML2Tools**: integration and usage design (the one build-time-only OTS tool with a
-  dedicated design document, since it generates the SysML2 model and diagrams referenced
-  below).
+
+OTS tools:
+
+- **SysML2Tools**: integration and usage design (the one OTS tool with a dedicated design
+  document, since it generates the SysML2 model and diagrams referenced below).
+- The other OTS tools are listed with the `Toolchain` in *OTS Integration Design*.
 
 It applies to the current release and all subsequent releases until superseded.
 
@@ -31,16 +34,20 @@ The following topics are out of scope:
 - External library internals
 - Build pipeline configuration
 - Test projects (`DemaConsulting.NuGet.CacheTool.Tests`)
-- All other build-pipeline-only OTS tooling (BuildMark, FileAssert, Pandoc, ReqStream,
-  ReviewMark, SarifMark, SonarMark, VersionMark, WeasyPrint, and xUnit); see *OTS Verification*
-  in the verification documentation for their requirements and verification coverage
+- The integration design of the other OTS tools (BuildMark, CanvasNet, FileAssert, LintMark, Pandoc,
+  ReqStream, ReviewMark, SarifMark, SonarMark, SonarScanner, TextLint, VersionMark, WeasyPrint, xUnit,
+  and YamlLint); see *OTS Verification* in the verification documentation for their requirements and
+  verification coverage
 
 ## Software Structure
 
 The software structure is modeled in SysML2 under `docs/sysml2/` and rendered to the
 diagram below by SysML2Tools as part of the build pipeline. AI agents should query the
 SysML2 model directly (see the `sysml2tools-query` skill) rather than parsing this
-diagram or the prose below.
+diagram or the prose below. The system captures the shipped runtime composition only: its
+subsystems, units, and the runtime OTS libraries (`docs/sysml2/model/ots.sysml`). The OTS tools
+never ship; they are parts of the `Toolchain` in `docs/sysml2/model/tools.sysml`, drawn in
+*OTS Integration Design*.
 
 ![Software Structure](SoftwareStructureView.svg)
 
@@ -74,14 +81,15 @@ Each local software item has corresponding artifacts in parallel directory trees
 - Source: `src/DemaConsulting.NuGet.CacheTool/.../{Item}.cs`
 - Tests: `test/DemaConsulting.NuGet.CacheTool.Tests/.../{Item}Tests.cs`
 
-OTS items have integration/usage design documentation parallel to system folders:
+Runtime OTS items have integration/usage design documentation parallel to system folders:
 
-- Requirements: `docs/reqstream/ots/nuget-caching.yaml`, `docs/reqstream/ots/test-results.yaml`,
-  `docs/reqstream/ots/help-cards.yaml`, `docs/reqstream/ots/sysml2tools.yaml`
-- Design: `docs/design/ots/nuget-caching.md`, `docs/design/ots/test-results.md`,
-  `docs/design/ots/help-cards.md`, `docs/design/ots/sysml2tools.md`
-- Verification: `docs/verification/ots/nuget-caching.md`, `docs/verification/ots/test-results.md`,
-  `docs/verification/ots/help-cards.md`, `docs/verification/ots/sysml2tools.md`
+- Requirements: `docs/reqstream/ots/{ots-name}.yaml`
+- Design: `docs/design/ots/{ots-name}.md`
+- Verification: `docs/verification/ots/{ots-name}.md`
+
+OTS tools have the same artifacts under `ots/tools/`: requirements in
+`docs/reqstream/ots/tools/{tool-name}.yaml`, verification in `docs/verification/ots/tools/{tool-name}.md`,
+and, for SysML2Tools only, design in `docs/design/ots/tools/sysml2tools.md`.
 
 Review-sets: defined in `.reviewmark.yaml`
 
