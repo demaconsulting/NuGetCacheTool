@@ -36,8 +36,6 @@ The PathHelpers unit test suite passes when all of the following conditions are 
   path.
 - Every PathHelpers unit requirement is covered by at least one passing scenario, per the
   ReqStream trace matrix.
-- Every PathHelpers unit requirement is covered by at least one passing scenario, per the
-  ReqStream trace matrix.
 
 #### Test Scenarios
 

@@ -215,6 +215,7 @@ sections:
           - NuGetCacheTool_LogFile_FollowedByOption_ReportsMissingValue
           - NuGetCacheTool_LogFile_InvalidFilenameProvided_ReturnsError
           - NuGetCacheTool_ResultsFile_FolderCannotBeCreated_ReportsError
+          - NuGetCacheTool_PackageCaching_InvalidNuGetConfig_ReportsError
 
       - id: NuGetCache-Sys-OutputFolder
         title: >-

@@ -361,4 +361,46 @@ public class ProgramTests
         // Assert: it is not classed as expected, so it stays on the unexpected-error path
         Assert.False(expected);
     }
+
+    /// <summary>
+    ///     Test that Main reports a NuGet configuration failure (a relative NUGET_PACKAGES path) as one
+    ///     'Error:' line with exit code 1 instead of an unexpected error.
+    /// </summary>
+    /// <remarks>
+    ///     This test changes the NUGET_PACKAGES environment variable of the test process, so the class is in
+    ///     the Sequential collection and the original value is restored afterwards. The configuration is
+    ///     rejected before any feed is contacted, so the test needs no network.
+    /// </remarks>
+    [Fact]
+    public void Program_Main_WithRelativeNuGetPackages_ReportsErrorAndReturnsOne()
+    {
+        // Arrange: a relative NUGET_PACKAGES path, which NuGet rejects; capture stdout and stderr
+        var originalPackages = Environment.GetEnvironmentVariable("NUGET_PACKAGES");
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        try
+        {
+            Environment.SetEnvironmentVariable("NUGET_PACKAGES", "relative-cache");
+            using var outWriter = new StringWriter();
+            using var errWriter = new StringWriter();
+            Console.SetOut(outWriter);
+            Console.SetError(errWriter);
+
+            // Act: invoke Main to cache a package
+            var result = Program.Main(["Newtonsoft.Json:13.0.3"]);
+
+            // Assert: Main's expected-error catch printed one 'Error:' line and returned 1
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, result);
+            Assert.StartsWith("Error: 'NUGET_PACKAGES' must contain an absolute path", error);
+            Assert.DoesNotContain("Unexpected error", error);
+            Assert.Single(error.Split('\n'));
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+            Environment.SetEnvironmentVariable("NUGET_PACKAGES", originalPackages);
+        }
+    }
 }

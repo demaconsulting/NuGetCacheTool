@@ -184,6 +184,15 @@ existing file (`<temp>/blocking.txt/validation.trx`).
 combined output contains `Error: Failed to write results file:`, and it does not contain
 `Unexpected error`.
 
+### NuGetCacheTool_PackageCaching_InvalidNuGetConfig_ReportsError
+
+**Scenario**: The tool is run in its own process, in a working folder that holds a `nuget.config`
+that is not valid XML, to cache a package, with `NUGET_PACKAGES` removed from its environment.
+
+**Expected**: Exit code 1; the combined output contains `Error: NuGet.Config is not valid XML` and
+contains neither `Unexpected error` nor `Unhandled exception`. NuGet rejects the configuration
+before any feed is contacted, so no network is needed.
+
 ### NuGetCacheTool_LogFile_FollowedByOption_ReportsMissingValue
 
 **Scenario**: The arguments `--log --silent` are passed in an empty working folder.

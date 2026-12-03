@@ -113,10 +113,12 @@ sections:
               rather than as an unexpected error with a stack trace. Any other failure is still
               reported as an unexpected error and re-thrown so the runtime records it.
               The `Program_Main_*` tests verify the report and exit code end to end with an argument
-              failure and a file failure; the `Program_IsExpectedError_*` tests verify which failure
-              types take that same path.
+              failure, a file failure, and a NuGet configuration failure; the `Program_IsExpectedError_*`
+              tests verify which failure types take that same path, including `HttpRequestException`,
+              which would need a live network to raise end to end.
             tests:
               - Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName
               - Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne
+              - Program_Main_WithRelativeNuGetPackages_ReportsErrorAndReturnsOne
               - Program_IsExpectedError_ExpectedFailure_ReturnsTrue
               - Program_IsExpectedError_UnexpectedFailure_ReturnsFalse

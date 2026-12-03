@@ -420,6 +420,38 @@ public class IntegrationTests
     }
 
     /// <summary>
+    ///     Test that an invalid nuget.config is reported as an 'Error:' line with exit code 1, not a crash.
+    /// </summary>
+    /// <remarks>
+    ///     The tool runs in its own process in a folder that holds a malformed nuget.config, so the test
+    ///     changes neither the current directory nor the environment of the test process. The configuration
+    ///     is rejected before any feed is contacted, so the test needs no network.
+    /// </remarks>
+    [Fact]
+    public void NuGetCacheTool_PackageCaching_InvalidNuGetConfig_ReportsError()
+    {
+        // Arrange - a working folder with a nuget.config that is not valid XML
+        using var temporaryDirectory = new TemporaryDirectory();
+        File.WriteAllText(
+            Path.Combine(temporaryDirectory.DirectoryPath, "nuget.config"),
+            "<configuration><packageSources><add key=\"broken\" value=");
+
+        // Act - cache a package in that folder, without an inherited NUGET_PACKAGES override
+        var exitCode = Runner.RunInDirectory(
+            out var output,
+            temporaryDirectory.DirectoryPath,
+            new Dictionary<string, string?> { ["NUGET_PACKAGES"] = null },
+            "dotnet",
+            _dllPath,
+            "Newtonsoft.Json:13.0.3");
+
+        // Assert - an 'Error:' line naming the invalid configuration and exit code 1, not a crash
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error: NuGet.Config is not valid XML", output);
+        Assert.DoesNotContain("Unexpected error", output);
+        Assert.DoesNotContain("Unhandled exception", output);
+    }
+    /// <summary>
     ///     Test that the help verb lists the help topics.
     /// </summary>
     [Fact]

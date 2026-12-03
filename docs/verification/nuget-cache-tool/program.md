@@ -127,6 +127,19 @@ catch of `Main`.
 
 **Requirement coverage**: `NuGetCache-Program-ExpectedErrors`.
 
+#### Program_Main_WithRelativeNuGetPackages_ReportsErrorAndReturnsOne
+
+**Scenario**: `Program.Main` is called with a package argument while the `NUGET_PACKAGES`
+environment variable holds a relative path; the test restores the variable afterwards and runs in
+the `Sequential` collection because it changes the environment of the test process.
+
+**Expected**: Exit code 1; standard error holds one line that starts with
+`Error: 'NUGET_PACKAGES' must contain an absolute path` and no `Unexpected error`, confirming a
+NuGet configuration failure goes through the expected-error catch of `Main`. NuGet rejects the
+path before any feed is contacted, so no network is needed.
+
+**Requirement coverage**: `NuGetCache-Program-ExpectedErrors`.
+
 #### Program_IsExpectedError_ExpectedFailure_ReturnsTrue
 
 **Scenario**: `Program.IsExpectedError` is called with an `ArgumentException`,
