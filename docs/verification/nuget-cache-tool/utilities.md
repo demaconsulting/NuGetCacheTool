@@ -23,7 +23,7 @@ path-boundary enforcement flows end-to-end from `TemporaryDirectory.GetFilePath`
 
 ### Test Environment
 
-Utilities subsystem tests run under the standard xUnit v3 test runner within the
+Utilities subsystem tests run under the standard xUnit test runner within the
 `DemaConsulting.NuGet.CacheTool.Tests` project. Tests use the `[Collection("Sequential")]`
 attribute because they create and delete real directories under `Environment.CurrentDirectory`;
 sequential execution prevents interference between concurrent test runs sharing the same

@@ -23,7 +23,7 @@ No mocking is required; the tests exercise the full CLI parsing and output manag
 
 ### Test Environment
 
-CLI subsystem tests run under the standard xUnit v3 test runner within the
+CLI subsystem tests run under the standard xUnit test runner within the
 `DemaConsulting.NuGet.CacheTool.Tests` project. No additional configuration, external services,
 or environment variables are required. Console streams are redirected within each test to capture
 output and verify behavior independently of global state.

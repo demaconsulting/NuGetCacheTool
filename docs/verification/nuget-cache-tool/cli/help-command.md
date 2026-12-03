@@ -15,7 +15,7 @@ real HelpCards library, a documented dependency of the unit.
 
 #### Test Environment
 
-HelpCommand unit tests run under the standard xUnit v3 test runner within the
+HelpCommand unit tests run under the standard xUnit test runner within the
 `DemaConsulting.NuGet.CacheTool.Tests` project. No external services are required.
 
 #### Acceptance Criteria

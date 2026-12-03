@@ -18,7 +18,7 @@ external collaborators; `PathHelpers.CreateParentDirectory` uses the real file s
 
 #### Test Environment
 
-PathHelpers unit tests run under the standard xUnit v3 test runner within the
+PathHelpers unit tests run under the standard xUnit test runner within the
 `DemaConsulting.NuGet.CacheTool.Tests` project. `PathHelpers.SafePathCombine` is a pure static
 method with no I/O or external dependencies, so no special environment setup is required. The
 `CreateParentDirectory` tests create their folders and files inside a `TemporaryDirectory`.

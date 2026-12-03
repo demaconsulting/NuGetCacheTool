@@ -16,7 +16,7 @@ No external dependencies are mocked. `Context` is tested by direct instantiation
 
 #### Test Environment
 
-Context unit tests run under the standard xUnit v3 test runner within the
+Context unit tests run under the standard xUnit test runner within the
 `DemaConsulting.NuGet.CacheTool.Tests` project. Console streams are redirected within each test
 to capture output. Tests that open log files create temporary files and clean them up on
 completion. No external services are required.
