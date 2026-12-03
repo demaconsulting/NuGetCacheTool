@@ -108,7 +108,7 @@ nuget-cache --validate --results results.trx
 ```
 
 The results file format is determined by the file extension: `.trx` for TRX (MSTest) format,
-or `.xml` for JUnit format.
+or `.xml` for JUnit format. The folder of the results file is created when it does not exist.
 
 ## Silent Mode
 
@@ -119,7 +119,9 @@ nuget-cache --silent
 ```
 
 Argument errors are found before `--silent` and `--log` take effect, so they are always printed and
-never logged.
+never logged. Errors found later, such as a results file that cannot be written, follow `--silent`
+and `--log`: they are hidden from the console by `--silent`, written to the log file by `--log`, and
+still give exit code 1.
 
 ## Logging
 
@@ -128,6 +130,9 @@ Write output to a log file:
 ```bash
 nuget-cache --log output.log
 ```
+
+The folder of the log file is created when it does not exist, for example with
+`--log artifacts/logs/tool.log`.
 
 # Command-Line Options
 

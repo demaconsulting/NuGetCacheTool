@@ -5,12 +5,14 @@
 #### Purpose
 
 `PathHelpers` provides safe path combination utilities that prevent path traversal
-attacks when user-controlled path components are combined with a trusted base path.
+attacks when user-controlled path components are combined with a trusted base path, and
+creates the missing folder of an output file before the file is written.
 
 #### Data Model
 
-`PathHelpers` is a static class with no instance state and no persistent data. All
-behavior is encapsulated in the pure static method `SafePathCombine`.
+`PathHelpers` is a static class with no instance state and no persistent data.
+`SafePathCombine` is a pure method that performs no file-system I/O; `CreateParentDirectory`
+creates folders on the file system.
 
 #### Key Methods
 
@@ -26,6 +28,20 @@ Combines `basePath` and `relativePath`, rejecting any result that escapes the ba
   combine paths with `Path.Combine`; (4) resolve both `basePath` and combined path to absolute
   form using `Path.GetFullPath`; (5) call `Path.GetRelativePath(absoluteBase, absoluteCombined)`
   and reject if result is `".."`, starts with `".."`+separator, or is itself rooted
+
+##### CreateParentDirectory(string filePath)
+
+Creates the folder that will hold an output file.
+
+- **Preconditions**: `filePath` is non-null and not empty or blank; absolute or relative to the
+  current directory
+- **Postconditions**: the folder of `filePath` exists; the file itself is not created
+- **Algorithm**: (1) reject a null, empty, or blank path via
+  `ArgumentException.ThrowIfNullOrWhiteSpace`; (2) resolve the path with `Path.GetFullPath` and
+  take its folder with `Path.GetDirectoryName`, returning when there is none (a root path);
+  (3) call `Directory.CreateDirectory`, which creates every missing folder and leaves an existing
+  folder unchanged. Every output path the tool writes passes through this method, so a missing
+  output folder is handled in one place
 
 #### SafePathCombine Algorithm
 
@@ -94,18 +110,26 @@ Property details:
 | `relativePath` is empty | Returns `basePath` unchanged (no exception) |
 | `relativePath` is rooted, even if it resolves inside `basePath` | `ArgumentException` (parameter: `relativePath`) |
 | Combined path escapes the base directory | `ArgumentException` (parameter: `relativePath`) |
+| `CreateParentDirectory` `filePath` is null | `ArgumentNullException` |
+| `CreateParentDirectory` `filePath` is empty, blank, or not a valid path | `ArgumentException` |
+| `CreateParentDirectory` `filePath` has an unsupported format | `NotSupportedException` (from the BCL) |
+| Folder cannot be created (for example, a file has the folder's name) | `IOException` (from the BCL) |
+| Caller may not create the folder | `UnauthorizedAccessException` (from the BCL) |
 
 All errors are reported by throwing immediately; no partial state is produced and
-no error accumulation occurs.
+no error accumulation occurs. `CreateParentDirectory` does not report errors itself; callers
+turn these exceptions into an `Error:` message and exit code 1.
 
 #### Dependencies
 
-`PathHelpers` depends exclusively on `System.IO.Path` from the .NET BCL. It has no
-dependency on other units, subsystems, or third-party packages.
+`PathHelpers` depends exclusively on `System.IO.Path` and `System.IO.Directory` from the .NET
+BCL. It has no dependency on other units, subsystems, or third-party packages.
 
 #### Callers
 
 - **`TemporaryDirectory`**: calls `SafePathCombine` to enforce the directory boundary in
   `GetFilePath`
 - **`Validation`** (SelfTest subsystem): constructs log file paths inside temporary
-  directories via `TemporaryDirectory.GetFilePath`, which relies on `SafePathCombine`
+  directories via `TemporaryDirectory.GetFilePath`, which relies on `SafePathCombine`, and
+  calls `CreateParentDirectory` before writing the results file
+- **`Context`** (CLI subsystem): calls `CreateParentDirectory` before opening the log file

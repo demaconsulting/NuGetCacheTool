@@ -40,6 +40,7 @@ The subsystem consumes the following interfaces:
 | `Program` (top-level unit) | Downstream | `RunValidationTest` calls `Program.Run` in-process for each test |
 | `DemaConsulting.TestResults` (OTS) | Downstream | `TrxSerializer`, `JUnitSerializer` for result output |
 | `TemporaryDirectory` (Utilities subsystem) | Downstream | `Validation` uses it for isolated test directories |
+| `PathHelpers` (Utilities subsystem) | Downstream | `CreateParentDirectory` creates the results folder |
 
 Dependency details:
 
@@ -62,3 +63,4 @@ to arbitrary filesystem locations through user-influenced naming.
 | --- | --- |
 | A self-validation test fails | `Validation.Run` records the failure and continues with remaining tests |
 | `--results` file extension is not `.trx` or `.xml` | `Validation.Run` records an error via `context.WriteError` |
+| Results folder or file cannot be written | `Validation.Run` records an error via `context.WriteError` |

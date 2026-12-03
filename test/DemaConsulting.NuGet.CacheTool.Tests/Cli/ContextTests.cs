@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using DemaConsulting.NuGet.CacheTool.Cli;
+using DemaConsulting.NuGet.CacheTool.Utilities;
 
 namespace DemaConsulting.NuGet.CacheTool.Tests.Cli;
 
@@ -436,5 +437,95 @@ public class ContextTests
                 File.Delete(logFile);
             }
         }
+    }
+
+    /// <summary>
+    ///     Test that an argument error message is exactly the intended text, with no parameter-name suffix.
+    /// </summary>
+    [Fact]
+    public void Context_Create_UnknownArgument_MessageHasNoParameterName()
+    {
+        // Act: parse an unknown argument
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--unknown"]));
+
+        // Assert: the message is the intended text only, as Program prints it to the user
+        Assert.Equal("Unsupported argument '--unknown'", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --log value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give another option of the tool where the log file name belongs
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--log", "--silent"]));
+
+        // Assert: the usual missing-value error is reported instead of taking '--silent' as the file name
+        Assert.Equal("--log requires a filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --results value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give another option of the tool where the results file name belongs
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--results", "--validate"]));
+
+        // Assert: the usual missing-value error is reported
+        Assert.Equal("--results requires a results filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a value starting with '-' that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile()
+    {
+        // Act: give a file name that starts with '-' but is not an option name
+        using var context = Context.Create(["--results", "-results.trx"]);
+
+        // Assert: the value is taken as the file name
+        Assert.Equal("-results.trx", context.ResultsFile);
+        Assert.Equal(0, context.ExitCode);
+    }
+
+    /// <summary>
+    ///     Test that --log creates the folder of the log file when it does not exist.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_MissingFolder_CreatesLogFile()
+    {
+        // Arrange: a log file path below a folder that does not exist
+        using var temporaryDirectory = new TemporaryDirectory();
+        var logFile = Path.Combine(temporaryDirectory.DirectoryPath, "missing", "output.log");
+
+        // Act: open the log and write to it
+        using (var context = Context.Create(["--log", logFile]))
+        {
+            context.WriteLine("Test message");
+        }
+
+        // Assert: the folder and the log file were created
+        Assert.Contains("Test message", File.ReadAllText(logFile));
+    }
+
+    /// <summary>
+    ///     Test that --log reports an InvalidOperationException when the folder of the log file cannot be created.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FolderCannotBeCreated_ThrowsInvalidOperationException()
+    {
+        // Arrange: an existing file that stands where the folder of the log file must be
+        using var temporaryDirectory = new TemporaryDirectory();
+        var blockingFile = Path.Combine(temporaryDirectory.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        // Act & Assert: the usual log-open error is reported
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            Context.Create(["--log", Path.Combine(blockingFile, "output.log")]));
+        Assert.StartsWith("Failed to open log file", exception.Message);
     }
 }

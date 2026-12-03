@@ -18,7 +18,7 @@ top-level unit, all residing in a single assembly.
 | └─ Validation | Self-validation test execution |
 | **Utilities** (subsystem) | Shared utilities: temporary directory and path safety |
 | └─ TemporaryDirectory | Disposable temporary directory for self-test and test use |
-| └─ PathHelpers | Safe path combination utilities |
+| └─ PathHelpers | Safe path combination and output-folder creation utilities |
 | **Program** (top-level unit) | Main entry point and application orchestration |
 
 ## External Interfaces
@@ -33,15 +33,25 @@ top-level unit, all residing in a single assembly.
 
 Interface details:
 
-- **CLI entry point**: unknown arguments, an option without its value, and a log file that cannot be opened cause
-  exit code 1 and an error message on stderr. These errors are found before `--silent` and `--log` take effect, so
-  they are always printed and never logged.
+- **CLI entry point**: unknown arguments, an option without its value (including another option of the tool given
+  in place of the value, such as `--log --silent`), and a log file that cannot be opened cause exit code 1 and an
+  error message on stderr.
+- **Error reporting and `--silent`/`--log`**: argument errors, and a log file that cannot be opened, are found while
+  the `Context` is being created, before `--silent` and `--log` take effect, so they are always printed to stderr and
+  never logged. Every error found after that is reported through `Context.WriteError`: `--silent` hides it from the
+  console, `--log` records it, and the exit code is 1 either way. An exception that escapes to `Program.Main` (for
+  example, an invalid `nuget.config` or a relative `NUGET_PACKAGES` path) is printed to stderr like an argument
+  error.
+- **Output files**: the folder of the `--log` file and of the `--results` file is created when it does not exist. A
+  log folder that cannot be created is an error of the `Context` creation; a results folder that cannot be created,
+  or a results file that cannot be written, is reported through `Context.WriteError`.
 - **Help command**: `nuget-cache help` prints the topic index and `nuget-cache help <topic>` prints a topic card
   with its examples; HelpCards adds `--example`, `--search`, and `--json`. Returns exit code 0 for success, 2 for a
   wrong help argument or an unknown topic, and 70 for a defective card catalog. `help` must be the first argument.
   It is answered before the options are parsed, so `--silent` and `--log` do not apply and no banner is printed.
-- **stderr**: `Program.Main` prefixes caught top-level exceptions with `"Error: "`, while `Context.WriteError`
-  writes caller-supplied text unchanged.
+- **stderr**: `Program.Main` prefixes expected top-level exceptions (see `Program.IsExpectedError`) with
+  `"Error: "` and any other exception with `"Unexpected error: "`, while `Context.WriteError` writes caller-supplied
+  text unchanged.
 
 ## Dependencies
 
@@ -105,6 +115,9 @@ args
 - Exit codes are normally controlled via `Context.ExitCode`; `Program.Main` may return
   a non-zero exit code directly when `Context` cannot be created, and returns the exit code of
   `HelpCommand` for the `help` command
+- Output folders: every output file path (the `--log` file opened by `Context` and the `--results` file written by
+  `Validation`) is passed to `PathHelpers.CreateParentDirectory` before the file is written, so a missing folder is
+  created the same way for every output
 
 ### Security Constraints
 

@@ -49,15 +49,16 @@ examples:
 | 1 | An error, a package not cached, or a failed self-test. |
 | 2 | A wrong `help` argument or an unknown help topic. |
 
-An unexpected error, such as a relative `NUGET_PACKAGES` path, ends with
+An invalid `nuget.config` or a relative `NUGET_PACKAGES` path also prints
+`Error: ...` and exits 1. Only a defect in the tool ends with
 `Unexpected error:`, an unhandled exception, and another non-zero code.
 
 Errors are printed to standard error and set the exit code. Errors found
 during a run, such as a package that is not found, are hidden by
 `--silent` and kept in the `--log` file. Errors in the arguments, an
-invalid version, and a log file that cannot be opened stop the tool at
-once: they are always printed and never reach the log file, as the
-command that [[#silent-error]] prints shows.
+invalid version, a log file that cannot be opened, and an invalid NuGet
+configuration stop the tool at once: they are always printed and never
+reach the log file, as the command that [[#silent-error]] prints shows.
 
 **Common messages.**
 
@@ -66,8 +67,9 @@ command that [[#silent-error]] prints shows.
   The command that [[#unknown-option]] prints shows the error.
 - `requires a filename argument` and similar: the option before it needs
   a value. The command that [[#no-log-file]] prints shows the error.
-- `Failed to open log file`: the folder of `--log` does not exist or the
-  file is locked.
+- `Failed to open log file`: the folder of `--log` cannot be created,
+  for example because a file has its name, or the file is locked or not
+  writable. A missing folder is created.
 - `is not a valid version string`: use an exact version; see [[caching]].
 - `was not found in any configured NuGet source`: no enabled feed has
   that id and version. Check the spelling and the feeds; see
@@ -79,7 +81,7 @@ command that [[#silent-error]] prints shows.
   `NUGET_PACKAGES` to an absolute folder, such as `$PWD/.offline-cache`
   or `${{ github.workspace }}/.offline-cache`; see [[nuget-config]].
 - `Unsupported results file format`: `--results` takes `.trx` or `.xml`.
-- `Failed to write results file`: the folder of `--results` does not
-  exist or the file is locked.
+- `Failed to write results file`: the folder of `--results` cannot be
+  created, or the file is locked or not writable.
 - `Unknown help card`: the topic does not exist. The message lists the
   topics. The command that [[#unknown-topic]] prints shows the error.

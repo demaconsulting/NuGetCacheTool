@@ -41,9 +41,23 @@ or creates `Context`, delegates to `Run`, and returns the exit code.
   command is not an option, so `Context.Create` would reject it, and when the help command
   answers, `Main` returns its exit code. Otherwise wraps `Context.Create(args)` and
   `Run(context)` in try/catch;
-  catches `ArgumentException` and `InvalidOperationException`, writes `"Error: {message}"`
+  catches any exception for which `IsExpectedError` returns true, writes `"Error: {message}"`
   to `Console.Error`, returns 1; catches any other `Exception`, writes
   `"Unexpected error: {message}"` to `Console.Error`, re-throws
+
+#### IsExpectedError(Exception ex)
+
+Classifies an exception that reached `Main` (`internal static`, so the tests can call it).
+
+- **Preconditions**: `ex` is non-null
+- **Postconditions**: returns true for `ArgumentException`, `InvalidOperationException`, `IOException`
+  (and its subclasses, such as `FileNotFoundException`), `UnauthorizedAccessException`,
+  `FormatException`, `InvalidDataException`, `NuGetConfigurationException` (for example, an invalid
+  `nuget.config` or a relative `NUGET_PACKAGES` path), and `HttpRequestException`; false otherwise.
+  The method has no side effects
+- **Rationale**: these failures come from what the user supplied or the environment (arguments,
+  files, NuGet configuration, or package feeds), so they are reported as a plain error rather
+  than as a defect. The list is kept in this one method so `Main` has a single expected-error catch
 
 #### Run(Context context)
 
@@ -79,12 +93,15 @@ Iterates `context.Packages` and caches each package via `NuGetCache.EnsureCached
 
 ### Error Handling
 
-`Program.Main` wraps `Program.Run` in a try/catch for `ArgumentException` and
-`InvalidOperationException`. In these catch blocks, `Main` writes `"Error: {message}"`
-(with the "Error: " prefix) directly to `Console.Error` and returns an exit code of 1;
-`context` is not available in this scope, so `context.WriteError` is not used.
+`Program.Main` wraps `Context.Create` and `Program.Run` in a try/catch whose first handler
+catches every exception for which `IsExpectedError` returns true (argument, operation,
+file-system, bad-data, NuGet configuration, and network exceptions). In this handler, `Main`
+writes `"Error: {message}"` (with the "Error: " prefix) directly to `Console.Error` and returns
+an exit code of 1 without a stack trace; `context` is not available in this scope, so
+`context.WriteError` is not used (see *Error reporting and `--silent`/`--log`* in the system
+design).
 
-A third handler catches any other `Exception`. It writes `"Unexpected error: {message}"` to
+A second handler catches any other `Exception`. It writes `"Unexpected error: {message}"` to
 `Console.Error` and re-throws the exception. Re-throwing allows the runtime and operating system
 to record the unhandled exception in event logs and generate a crash dump, providing diagnostics
 for unexpected failures without suppressing the error.
@@ -97,12 +114,13 @@ for unexpected failures without suppressing the error.
 | `Context` | Created in `Main`; passed to `Run` and all helpers |
 | `Validation` | Called when `context.Validate` is true |
 | `NuGetCache` | Called for each package in `context.Packages` |
+| `NuGetConfigurationException` (NuGet OTS) | Classified as an expected error by `IsExpectedError` |
 
 ### Callers
 
 `Program.Main` is the application entry point, invoked directly by the .NET runtime. There
 are no other callers of `Main` in production code; the unit tests call it to verify the `help`
-command.
+command and error reporting.
 
 `Program.Run(Context)` is called from `Main` in normal operation and also called
 in-process by `Validation.RunValidationTest` during self-validation, allowing the full

@@ -68,8 +68,8 @@ examples:
 ---
 {{tool}} {{version}} is a .NET tool.
 It writes packages into the global packages folder and only the files that
-options name, apart from a `tmp-...` folder that `--validate` creates in the
-current folder and deletes.
+options name (creating their folders), apart from a `tmp-...` folder that
+`--validate` creates in the current folder and deletes.
 
 1. **Install it.** The tool needs the .NET 10 SDK or later. For a
    repository or CI, install it as a local tool. Run the commands

@@ -31,7 +31,9 @@ Parses command-line arguments and returns a configured `Context` instance.
 - **Preconditions**: `args` is a non-null string array
 - **Postconditions**: returns a `Context` with all flags and packages populated; log file open if `--log` was specified
 - **Algorithm**: instantiates `ArgumentParser` and processes `args` left-to-right, recognizing flags and package
-  arguments; multi-token arguments (`--log`, `--results`) consume the following token as their value
+  arguments; multi-token arguments (`--log`, `--results`) consume the following token as their value. If `--log` was
+  present, `OpenLogFile` first calls `PathHelpers.CreateParentDirectory` so that a log file in a folder that does
+  not exist yet can be written, then opens the file
 
 ##### WriteLine(string message)
 
@@ -75,7 +77,11 @@ package arguments:
 
 Arguments are consumed left-to-right. Multi-token arguments (`--log`, `--results`)
 consume the following token as their value, throwing `ArgumentException` if no
-value follows.
+value follows. A following token that is one of the tool's own option names (an exact
+match against the parser's `KnownOptions` list: `-v`, `--version`, `-?`, `-h`, `--help`,
+`--silent`, `--validate`, `--log`, `--results`) is treated as a missing value, so
+`--log --silent` is an error rather than a log file named `--silent`; any other value,
+including one that starts with `-`, is accepted.
 
 ##### Output Management
 
@@ -87,22 +93,27 @@ sets `_hasErrors = true`, which causes `ExitCode` to return `1`.
 
 | Scenario | Behavior |
 | --- | --- |
-| Unknown argument in `Create()` | Throws `ArgumentException` identifying the unsupported argument |
-| `--log` or `--results` flag without a value | Throws `ArgumentException` |
-| Log file cannot be opened | Throws `InvalidOperationException` wrapping the underlying I/O exception message |
+| Unknown argument in `Create()` | Throws `ArgumentException` ("Unsupported argument '{arg}'") |
+| `--log` or `--results` flag without a value | Throws `ArgumentException` ("{option} requires {description}") |
+| `--log` or `--results` followed by an option of the tool | Throws `ArgumentException` as for a missing value |
+| Log file or its folder unusable | Throws `InvalidOperationException` ("Failed to open log file ...") |
 | `WriteError()` called | Sets `_hasErrors = true` (`ExitCode` then returns 1); writes message to stderr and log file |
 | `WriteLine()` called in silent mode | Suppresses console output; still writes to log file if open |
 | `Dispose()` called multiple times | Safe; the `StreamWriter` is set to null after first disposal |
 
-Argument-parsing errors propagate to `Program.Main`, which catches both `ArgumentException` and
-`InvalidOperationException` (for example, when the log file cannot be opened) and
-writes the message to `Console.Error` before returning exit code 1.
+The `ArgumentException` is created without a parameter name, so its message is exactly the
+text above with no `(Parameter 'args')` suffix. The `InvalidOperationException` message is
+"Failed to open log file '{path}': {detail}" both when the folder of the log file cannot be
+created and when the file cannot be opened. Argument-parsing and log-file errors propagate
+to `Program.Main`, which reports them on stderr and returns exit code 1 (see *Error reporting
+and `--silent`/`--log`* in the system design).
 
 #### Dependencies
 
-`Context` depends only on the .NET BCL: `System.IO.StreamWriter` for log-file output and
-`System.Console` for stdout/stderr. It does not depend on any other unit in the NuGet
-Cache Tool system; it is a low-level building block consumed by `Program` and `Validation`.
+- **`PathHelpers`** (Utilities subsystem): `CreateParentDirectory` creates the folder of the log file.
+- **.NET BCL**: `System.IO.StreamWriter` for log-file output and `System.Console` for stdout/stderr.
+
+`Context` is a low-level building block consumed by `Program` and `Validation`.
 
 #### Callers
 
