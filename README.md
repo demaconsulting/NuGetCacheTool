@@ -59,10 +59,10 @@ dotnet tool install -g DemaConsulting.NuGet.CacheTool
 
 ```bash
 # Cache a specific NuGet package
-nuget-cache DemaConsulting.NuGet.Caching:0.1.0
+nuget-cache DemaConsulting.NuGet.Caching:0.0.0
 
 # Cache multiple packages
-nuget-cache Newtonsoft.Json:13.0.3 NuGet.Common:6.12.1
+nuget-cache Newtonsoft.Json:0.0.0 NuGet.Common:0.0.0
 
 # Display version
 nuget-cache --version

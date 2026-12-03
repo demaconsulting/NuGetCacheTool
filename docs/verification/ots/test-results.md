@@ -18,7 +18,7 @@ file is created and contains the expected TRX or JUnit elements.
 
 ### Test Environment
 
-Integration tests run under the standard xUnit v3 test runner within the
+Integration tests run under the standard xUnit test runner within the
 `DemaConsulting.NuGet.CacheTool.Tests` project. Tests write results files to a temporary
 directory that is cleaned up after each test; no other external services or configuration are
 required.

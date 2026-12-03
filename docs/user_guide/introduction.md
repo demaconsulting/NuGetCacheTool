@@ -82,13 +82,13 @@ code 2 after printing a hint for an unknown topic or a wrong help argument.
 Cache a NuGet package to the global packages folder:
 
 ```bash
-nuget-cache DemaConsulting.NuGet.Caching:0.1.0
+nuget-cache DemaConsulting.NuGet.Caching:0.0.0
 ```
 
 Cache multiple packages in a single command:
 
 ```bash
-nuget-cache Newtonsoft.Json:13.0.3 NuGet.Common:6.12.1
+nuget-cache Newtonsoft.Json:0.0.0 NuGet.Common:0.0.0
 ```
 
 The tool outputs the path to each cached package to stdout. Error messages are written to stderr.
@@ -153,7 +153,7 @@ The following command-line options are supported:
 ## Example 1: Basic Usage
 
 ```bash
-nuget-cache DemaConsulting.NuGet.Caching:0.1.0
+nuget-cache DemaConsulting.NuGet.Caching:0.0.0
 ```
 
 ## Example 2: Self-Validation with Results
@@ -173,5 +173,5 @@ nuget-cache --silent --log tool-output.log
 Cache several packages in one command and capture their paths:
 
 ```bash
-nuget-cache Newtonsoft.Json:13.0.3 NuGet.Common:6.12.1 NuGet.Protocol:6.12.1
+nuget-cache Newtonsoft.Json:0.0.0 NuGet.Common:0.0.0 NuGet.Protocol:0.0.0
 ```

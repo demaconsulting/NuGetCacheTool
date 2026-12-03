@@ -21,7 +21,7 @@ No mocking is required; all collaborators execute real logic.
 
 #### Test Environment
 
-Validation unit tests run under the standard xUnit v3 test runner within the
+Validation unit tests run under the standard xUnit test runner within the
 `DemaConsulting.NuGet.CacheTool.Tests` project. Tests that generate results files create
 temporary files and clean them up on completion. Most scenarios require no external services or
 network connectivity; the `Validation_Run_CachePackageSelfTest_PassesWithRealCachedPackagePath`

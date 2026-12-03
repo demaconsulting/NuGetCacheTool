@@ -18,7 +18,7 @@ self-validation execution and results file generation.
 
 ### Test Environment
 
-SelfTest subsystem tests run under the standard xUnit v3 test runner within the
+SelfTest subsystem tests run under the standard xUnit test runner within the
 `DemaConsulting.NuGet.CacheTool.Tests` project. Tests that generate results files create temporary
 files during execution and clean them up on completion. No external services or network
 connectivity are required.

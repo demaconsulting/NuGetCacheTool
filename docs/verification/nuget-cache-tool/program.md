@@ -22,7 +22,7 @@ No test doubles are introduced at the `Program` level; all collaborators execute
 
 ### Test Environment
 
-Program unit tests run under the standard xUnit v3 test runner within the
+Program unit tests run under the standard xUnit test runner within the
 `DemaConsulting.NuGet.CacheTool.Tests` project. Tests capture console output by redirecting
 standard streams within each test method. Tests that require NuGet package caching use the real
 NuGet client against a live feed; network connectivity is required for those scenarios.
