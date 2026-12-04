@@ -26,6 +26,7 @@ The HelpCommand unit test suite passes when all of the following conditions are 
 - The help verb prints the topic index.
 - The shipped catalog passes validation with warnings treated as errors.
 - Every card prints in lines of at most 120 characters.
+- The prose of every card, outside fenced code blocks, fits 80 columns at `--width 80`.
 
 #### Test Scenarios
 
@@ -57,3 +58,13 @@ a fixed, long prerelease version in place of the build's version.
 **Expected**: Every card is answered with exit code 0 and has no line longer than 120 characters.
 
 **Requirement coverage**: `NuGetCache-HelpCommand-LineWidth`.
+
+##### HelpCommand_TryRun_EveryCardAtTerminalWidth_ProseFitsTerminalWidth
+
+**Scenario**: Every card of the shipped catalog is printed in text format with `--width 80` and the
+same fixed, long prerelease version.
+
+**Expected**: Every card is answered with exit code 0 and has no line outside a fenced code block
+longer than 80 characters.
+
+**Requirement coverage**: `NuGetCache-HelpCommand-TerminalWidth`.

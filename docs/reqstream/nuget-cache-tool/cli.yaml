@@ -152,5 +152,6 @@ sections:
               - NuGetCache-HelpCommand-HelpVerb
               - NuGetCache-HelpCommand-ValidCards
               - NuGetCache-HelpCommand-LineWidth
+              - NuGetCache-HelpCommand-TerminalWidth
             tests:
               - Cli_HelpCommand_TopicRequested_PrintsTopic
