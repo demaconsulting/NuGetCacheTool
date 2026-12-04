@@ -197,12 +197,12 @@ jobs:
       - name: Test
         env:
           VERSION: ${{ inputs.version }}
-        shell: bash
+        shell: pwsh
         run: >
           dotnet test
           --no-build
           --configuration Release
-          --property:Version="$VERSION"
+          --property:Version=$env:VERSION
           --coverlet
           --coverlet-include "[DemaConsulting.NuGet.CacheTool]*"
           --coverlet-exclude "[coverlet.*]*"
@@ -371,18 +371,20 @@ jobs:
         run: >
           dotnet tool restore
 
+      # The install uses a temporary nuget.config whose only source is the downloaded package artifact (<clear/>
+      # removes nuget.org and every other configured feed), so it can only install the package this run built.
+      # On Windows, RUNNER_TEMP and the workspace are Windows paths: they are converted to forward slashes
+      # (cygpath -m) for the NuGet config and source.
       - name: Install tool from package
         shell: bash
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          # Install only from the downloaded build artifact: a temporary nuget.config clears every
-          # other source, so no feed can supply a different package with the same version.
           TEMP_DIR="${RUNNER_TEMP}"
-          PACKAGES="${PWD}/packages"
+          PACKAGES="${GITHUB_WORKSPACE}/packages"
           if [ "${RUNNER_OS}" = "Windows" ]; then
-            TEMP_DIR="$(cygpath -u "${RUNNER_TEMP}")"
-            PACKAGES="$(cygpath -w "${PACKAGES}")"
+            TEMP_DIR="$(cygpath -m "${RUNNER_TEMP}")"
+            PACKAGES="$(cygpath -m "${GITHUB_WORKSPACE}/packages")"
           fi
           NUGET_CONFIG="${TEMP_DIR}/nuget-cache-tool-nuget.config"
           cat > "${NUGET_CONFIG}" <<EOF
