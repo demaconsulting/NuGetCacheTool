@@ -60,8 +60,8 @@ is non-empty; exit code is 0.
 
 **Scenario**: `Program.Main` is called with `["help"]`.
 
-**Expected**: Standard output contains the `nuget-cache help getting-started` line of the topic
-index and does not contain "Copyright"; exit code is 0.
+**Expected**: Standard output contains the `Help topics (nuget-cache help <topic>):` header of the
+topic index and the id of every root topic, and does not contain "Copyright"; exit code is 0.
 
 **Requirement coverage**: `NuGetCache-Program-HelpCommand`.
 
