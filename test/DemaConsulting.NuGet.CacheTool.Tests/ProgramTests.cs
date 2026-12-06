@@ -18,6 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Text.RegularExpressions;
 using DemaConsulting.NuGet.CacheTool.Cli;
 using DemaConsulting.NuGet.CacheTool.Utilities;
 using NuGet.Configuration;
@@ -117,10 +118,14 @@ public class ProgramTests
             // Assert: the topic index is printed without the banner, and the exit code is success
             var output = outWriter.ToString();
             Assert.Equal(0, result);
-            Assert.Contains($"Help topics ({HelpCommand.ToolName} help <topic>):", output);
+            var header = $"Help topics ({HelpCommand.ToolName} help <topic>):";
+            Assert.Contains(header, output);
+            var index = Runner.HelpIndexSection(output, header);
             foreach (var topic in HelpCommand.RootCardIds)
             {
-                Assert.Contains(topic, output);
+                Assert.True(
+                    Regex.IsMatch(index, $"(?m)^[ \\t]*{Regex.Escape(topic)}[ \\t]{{2,}}\\S"),
+                    $"The help index has no row for topic '{topic}'.");
             }
 
             Assert.DoesNotContain("Copyright", output);

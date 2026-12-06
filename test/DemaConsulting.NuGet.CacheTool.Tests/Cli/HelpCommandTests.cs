@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using System.Globalization;
+using System.Text.RegularExpressions;
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Integration;
 using DemaConsulting.HelpCards.Testing;
@@ -65,10 +66,15 @@ public class HelpCommandTests
         // Assert: the command answered, succeeded, and listed the index header and every root topic id
         Assert.True(answered);
         Assert.Equal(0, exitCode);
-        Assert.Contains($"Help topics ({HelpCommand.ToolName} help <topic>):", output.ToString());
+        var text = output.ToString();
+        var header = $"Help topics ({HelpCommand.ToolName} help <topic>):";
+        Assert.Contains(header, text);
+        var index = Runner.HelpIndexSection(text, header);
         foreach (var topic in HelpCommand.RootCardIds)
         {
-            Assert.Contains(topic, output.ToString());
+            Assert.True(
+                Regex.IsMatch(index, $"(?m)^[ \\t]*{Regex.Escape(topic)}[ \\t]{{2,}}\\S"),
+                $"The help index has no row for topic '{topic}'.");
         }
     }
 
