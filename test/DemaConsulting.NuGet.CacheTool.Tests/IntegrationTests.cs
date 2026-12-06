@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using System.IO.Compression;
+using System.Text.RegularExpressions;
 using DemaConsulting.HelpCards.Catalog;
 using DemaConsulting.HelpCards.Testing;
 using DemaConsulting.NuGet.CacheTool.Cli;
@@ -466,11 +467,16 @@ public class IntegrationTests
             _dllPath,
             "help");
 
-        // Assert: every topic is listed with its command, without the banner
+        // Assert: the topic index header and every topic id are listed, without the banner
         Assert.Equal(0, exitCode);
+        var header = $"Help topics ({HelpCommand.ToolName} help <topic>):";
+        Assert.Contains(header, output);
+        var index = Runner.HelpIndexSection(output, header);
         foreach (var topic in HelpCommand.RootCardIds)
         {
-            Assert.Contains($"{HelpCommand.ToolName} help {topic}", output);
+            Assert.True(
+                Regex.IsMatch(index, $"(?m)^[ \\t]*{Regex.Escape(topic)}[ \\t]{{2,}}\\S"),
+                $"The help index has no row for topic '{topic}'.");
         }
 
         Assert.DoesNotContain("Copyright", output);

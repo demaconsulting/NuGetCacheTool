@@ -34,8 +34,8 @@ The HelpCommand unit test suite passes when all of the following conditions are 
 
 **Scenario**: `TryRun` is called with `["help"]`.
 
-**Expected**: The command is answered with exit code 0, and the output lists the command of every
-root topic.
+**Expected**: The command is answered with exit code 0, and the output has the
+`Help topics (nuget-cache help <topic>):` header and lists the id of every root topic.
 
 **Requirement coverage**: `NuGetCache-HelpCommand-HelpVerb`.
 

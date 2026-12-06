@@ -112,4 +112,29 @@ internal static class Runner
         output = stdout + stderr;
         return process.ExitCode;
     }
+
+    /// <summary>
+    ///     Extracts the topic table of a help index: the text between the header line and the next blank
+    ///     line, so that ids that appear elsewhere in the output (card content, see-also links) are not
+    ///     mistaken for index rows.
+    /// </summary>
+    /// <param name="output">Output of the help verb.</param>
+    /// <param name="header">The header line that starts the topic table.</param>
+    /// <returns>The lines of the topic table, joined with line feeds.</returns>
+    public static string HelpIndexSection(string output, string header)
+    {
+        // Split into lines, accepting either line ending
+        var lines = output.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
+
+        // Find the header line; the table is empty when the header is missing
+        var start = lines.FindIndex(line => line.Trim() == header);
+        if (start < 0)
+        {
+            return string.Empty;
+        }
+
+        // Take the lines after the header up to the next blank line
+        var section = lines.Skip(start + 1).TakeWhile(line => line.Trim().Length > 0);
+        return string.Join('\n', section);
+    }
 }

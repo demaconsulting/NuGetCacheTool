@@ -205,8 +205,8 @@ in the working folder.
 
 **Scenario**: The `help` command is passed as the sole argument.
 
-**Expected**: Exit code 0; combined output contains `nuget-cache help <topic>` for every root
-topic and does not contain "Copyright".
+**Expected**: Exit code 0; combined output contains the `Help topics (nuget-cache help <topic>):`
+header and the id of every root topic, and does not contain "Copyright".
 
 ### NuGetCacheTool_HelpTopics_UnknownTopic_ReturnsUsageError
 
