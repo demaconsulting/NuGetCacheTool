@@ -31,7 +31,7 @@ is managed in SBOMs outside of design documentation. Dependabot monitors publish
 raises pull requests for version upgrades. Each upgrade pull request is evaluated against the full
 CI/CD test suite before merging; major-version upgrades additionally require a design review to
 confirm that the API surface used by the NuGet Cache Tool remains compatible.
-`DemaConsulting.HelpCards` is a pre-release package pinned to an exact version; upgrading it
+`DemaConsulting.HelpCards` is pinned to an exact version; upgrading it
 requires re-running the help tests and a review of its integration design.
 
 `SysML2Tools` is pinned to an exact version in `.config/dotnet-tools.json`
