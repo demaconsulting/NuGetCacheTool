@@ -104,7 +104,7 @@ Property details:
 #### Error Handling
 
 | Scenario | Exception thrown |
-| --- | --- |
+| -------- | ---------------- |
 | `basePath` is null | `ArgumentNullException` (parameter: `basePath`) |
 | `relativePath` is null | `ArgumentNullException` (parameter: `relativePath`) |
 | `relativePath` is empty | Returns `basePath` unchanged (no exception) |

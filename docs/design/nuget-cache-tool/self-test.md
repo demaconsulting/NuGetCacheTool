@@ -15,7 +15,7 @@ verifies that the tool operates correctly in the deployment environment.
 **Units**:
 
 | Unit | Class | Description |
-| --- | --- | --- |
+| ---- | ----- | ----------- |
 | Validation | `Validation.cs` | Self-validation test execution and results reporting |
 
 ### Interfaces
@@ -23,7 +23,7 @@ verifies that the tool operates correctly in the deployment environment.
 The SelfTest subsystem exposes the following entry point:
 
 | Member | Description |
-| --- | --- |
+| ------ | ----------- |
 | `Validation.Run(Context context)` | Runs all self-validation tests; writes the summary and optional results file |
 
 Entry point details:

@@ -13,7 +13,7 @@ handler, and returns the exit code to the operating system.
 `Program` is a static class with no instance state. Its only data member is:
 
 | Member | Type | Description |
-| --- | --- | --- |
+| ------ | ---- | ----------- |
 | `Version` (static) | `string` | Informational version read at runtime from `AssemblyInformationalVersionAttribute` |
 
 ### Key Methods

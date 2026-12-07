@@ -10,7 +10,7 @@ ReqStream) that expect standard test result file formats.
 ### Features Used
 
 | API | Signature | Usage |
-| --- | --- | --- |
+| --- | --------- | ----- |
 | `TrxSerializer` | `string Serialize(TestResults results)` | Used by `Validation.Run` for a `.trx` results file |
 | `JUnitSerializer` | `string Serialize(TestResults results)` | Used by `Validation.Run` for a `.xml` results file |
 

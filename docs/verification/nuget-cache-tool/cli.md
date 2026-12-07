@@ -17,7 +17,7 @@ No mocking is required; the tests exercise the full CLI parsing and output manag
 ### Dependencies
 
 | Dependency | Usage in Tests |
-| --- | --- |
+| ------------ | ------------------------------------------------------------- |
 | `Context` | Exercised directly through the `Context.Create` factory. |
 | `HelpCommand` | Exercised through `HelpCommand.Create`, with the real help cards and HelpCards. |
 

@@ -93,7 +93,7 @@ pwsh ./build.ps1 -All
 ## Command-Line Options
 
 | Option | Description |
-| --- | --- |
+| ------------------------- | ------------------------------------------------------------ |
 | `-v`, `--version` | Display version information |
 | `-?`, `-h`, `--help` | Display help message |
 | `--silent` | Suppress console output |
