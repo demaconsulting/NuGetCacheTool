@@ -14,7 +14,7 @@ path-boundary enforcement flows end-to-end from `TemporaryDirectory.GetFilePath`
 ### Dependencies
 
 | Dependency | Usage in Tests |
-| --- | --- |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
 | `TemporaryDirectory` | Created directly; exercises directory creation, file-path resolution, and disposal. |
 | `PathHelpers` | Called directly via `SafePathCombine` in the path-safety scenario and via |
 | | `SafePathCombine` and `CreateParentDirectory` in the output-file scenario; also exercised |

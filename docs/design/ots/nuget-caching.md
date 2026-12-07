@@ -10,7 +10,7 @@ avoids re-implementing NuGet client protocol handling within the NuGet Cache Too
 ### Features Used
 
 | API | Signature | Usage |
-| --- | --- | --- |
+| --- | --------- | ----- |
 | `NuGetCache.EnsureCachedAsync` | `Task<string> EnsureCachedAsync(string packageId, string version)` | Caching |
 
 API usage details:

@@ -14,7 +14,7 @@ work correctly in the deployment environment.
 execution:
 
 | Member | Type | Description |
-| --- | --- | --- |
+| ------ | ---- | ----------- |
 | `testResults` (local) | `DemaConsulting.TestResults.TestResults` | Pass/fail records added by `RunValidationTest` |
 
 `Validation` itself is a static class with no persistent instance state; the
@@ -108,7 +108,7 @@ matching (for example, expected version `0.1.0` must not match a path segment of
 Three tests are executed unconditionally:
 
 | Test | Validates |
-| --- | --- |
+| ---- | --------- |
 | `RunVersionTest` | `--version` flag outputs the version string |
 | `RunHelpTest` | `--help` flag outputs usage information |
 | `RunCachePackageTest` | Caching a known package produces a valid, correctly-identified path |
@@ -143,7 +143,7 @@ does not exist.
 #### Dependencies
 
 | Dependency | Usage |
-| --- | --- |
+| ---------- | ----- |
 | `Context` | Provides `ResultsFile` path and output methods |
 | `PathHelpers` (Utilities subsystem) | `SafePathCombine` builds temp log paths via `TemporaryDirectory.GetFilePath` |
 | | `CreateParentDirectory` creates the folder of the results file |

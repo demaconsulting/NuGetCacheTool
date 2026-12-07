@@ -21,7 +21,7 @@ into structured options and commands that are executed by the top-level `Program
 **Units**:
 
 | Unit | Class | Description |
-| --- | --- | --- |
+| ---- | ----- | ----------- |
 | Context | `Context.cs` | Command-line argument parsing and output management |
 | HelpCommand | `HelpCommand.cs` | Built-in help command served from embedded help cards |
 
@@ -30,7 +30,7 @@ into structured options and commands that are executed by the top-level `Program
 The `Context` unit exposes the following public API:
 
 | Member | Type | Description |
-| --- | --- | --- |
+| ------ | ---- | ----------- |
 | `Create(string[] args)` | static factory | Parses arguments and returns a configured `Context` instance |
 | | | (creates the folder of the `--log` file when it does not exist) |
 | `Version` | `bool` property | True when `--version` or `-v` was supplied |

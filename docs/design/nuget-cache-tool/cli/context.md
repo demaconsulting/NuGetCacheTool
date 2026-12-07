@@ -11,7 +11,7 @@ the entry point and all operational units.
 #### Data Model
 
 | Member | Type | Description |
-| --- | --- | --- |
+| ------ | ---- | ----------- |
 | `Version` | `bool` | True when `-v` or `--version` flag is present |
 | `Help` | `bool` | True when `-?`, `-h`, or `--help` flag is present |
 | `Silent` | `bool` | True when `--silent` flag is present; suppresses console output |
