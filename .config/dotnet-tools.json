@@ -84,19 +84,19 @@
       "rollForward": false
     },
     "demaconsulting.sysml2tools.tool": {
-      "version": "0.3.0-beta.8",
+      "version": "0.3.0",
       "commands": [
         "sysml2tools"
       ]
     },
     "demaconsulting.canvasnet.tool": {
-      "version": "0.2.0",
+      "version": "0.2.2",
       "commands": [
         "canvasnet"
       ]
     },
     "demaconsulting.docdown.tool": {
-      "version": "0.3.0-beta.9",
+      "version": "0.3.0",
       "commands": [
         "docdown"
       ],
