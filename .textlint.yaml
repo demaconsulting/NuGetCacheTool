@@ -50,12 +50,16 @@ words:
   - DEMA
   - demaconsulting
   - distinguishability
+  - fileshare
   - lintmark
   - ncipollo
   - nestings
   - netstandard
   - Newtonsoft
+  - newpage
   - notapackage
+  - pdfa
+  - printmark
   - SARIF
   - sarif
   - Sarif
@@ -68,6 +72,7 @@ words:
   - thirdparty
   - unidirectionality
   - venv
+  - Visio
   - yamlfix
 
 # Exclude common build artifacts, dependencies, and vendored third-party code
