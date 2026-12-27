@@ -23,8 +23,9 @@ Runtime OTS items:
 
 OTS tools:
 
-- **SysML2Tools**: integration and usage design (the one OTS tool with a dedicated design
-  document, since it generates the SysML2 model and diagrams referenced below).
+- **PrintMark**, **SbomMark**, and **SysML2Tools**: integration and usage design (the OTS tools with a dedicated
+  design document: PrintMark compiles this document, SbomMark embeds the SBOMs of the package, and SysML2Tools
+  generates the SysML2 model and diagrams referenced below).
 - The other OTS tools are listed with the `Toolchain` in *OTS Integration Design*.
 
 It applies to the current release and all subsequent releases until superseded.
@@ -34,8 +35,8 @@ The following topics are out of scope:
 - External library internals
 - Build pipeline configuration
 - Test projects (`DemaConsulting.NuGet.CacheTool.Tests`)
-- The integration design of the other OTS tools (BuildMark, CanvasNet, FileAssert, LintMark, Pandoc,
-  ReqStream, ReviewMark, SarifMark, SonarMark, SonarScanner, TextLint, VersionMark, WeasyPrint, xUnit,
+- The integration design of the other OTS tools (BuildMark, CanvasNet, FileAssert, LintMark,
+  ReqStream, ReviewMark, SarifMark, SonarMark, SonarScanner, TextLint, VersionMark, xUnit,
   and YamlLint); see *OTS Verification* in the verification documentation for their requirements and
   verification coverage
 
