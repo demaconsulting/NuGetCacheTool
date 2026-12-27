@@ -17,11 +17,11 @@ ReqStream is verified by two complementary layers of evidence. First, the CI pip
 ReqStream's built-in self-validation suite against internal test requirements and records
 results.
 
-Second, the pipeline invokes `reqstream --enforce` with `requirements.yaml` and all TRX
-test-evidence files accumulated during the build. ReqStream generates `requirements.md`,
-`justifications.md`, and `trace_matrix.md`. If ReqStream failed or produced no output, the
-subsequent Pandoc step would fail, breaking the CI build. Additionally, `--enforce` exits
-non-zero if any requirement lacks test evidence, which would also fail the build. A passing
+Second, the pipeline invokes `reqstream` with `requirements.yaml` and all TRX test-evidence files
+accumulated during the build, in two passes. ReqStream generates `requirements.md`,
+`justifications.md`, and `trace_matrix.md`; if it failed or produced no output, the
+subsequent PrintMark step would fail, breaking the CI build. The second pass adds `--enforce`,
+which exits non-zero if any requirement lacks test evidence and would also fail the build. A passing
 CI build proves ReqStream correctly processed the project's real requirements and found
 complete test coverage.
 

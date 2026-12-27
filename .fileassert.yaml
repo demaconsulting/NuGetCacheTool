@@ -39,6 +39,16 @@ tests:
               text:
                 - contains: "SPDX-2.3"
 
+  - name: SbomMark_NtiaConformance
+    description: "The SbomMark NTIA 2021 check of the tool package reported no findings"
+    tags: [sbommark]
+    files:
+      - pattern: "artifacts/sbommark-ntia-2021-report.md"
+        count: 1
+        text:
+          - contains: "Profiles: `ntia-2021`"
+          - contains: "No findings."
+
   - name: SbomMark_ExtractedSboms
     description: "SbomMark extracted one standalone CycloneDX and one SPDX SBOM named after the tool package"
     tags: [sbommark]

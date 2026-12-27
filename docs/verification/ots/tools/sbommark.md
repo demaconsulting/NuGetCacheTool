@@ -20,7 +20,8 @@ Second, after `dotnet pack` the CI build job loops over the packages in
 `src/DemaConsulting.NuGet.CacheTool/bin/Release/*.nupkg` and, for each package it just built, runs
 `dotnet sbommark verify <package>` and `dotnet sbommark check <package> --profile ntia-2021`. Either
 command exits with an error on any finding, so a package whose SBOMs do not match its files, or that
-lacks an NTIA 2021 minimum element, fails the build. An informational step also runs
+lacks an NTIA 2021 minimum element, fails the build. The check also writes its findings as a Markdown report,
+`artifacts/sbommark-ntia-2021-report.md`. An informational step also runs
 `dotnet sbommark check <package> --profile bsi-tr-03183-2` for each package; it reports the BSI
 TR-03183-2 status and never fails the job. The job then runs
 `dotnet sbommark extract <package> --output src/DemaConsulting.NuGet.CacheTool/bin/Release`, which fails the
@@ -29,7 +30,8 @@ build if the package embeds no SBOM.
 Third, FileAssert checks the outputs. The CI build job runs
 `dotnet fileassert --results artifacts/fileassert-sbommark-{os}.trx sbommark` after the extraction,
 which asserts that the package contains exactly one CycloneDX 1.6 and one SPDX 2.3 SBOM at their
-standard paths, that the CycloneDX SBOM lists the runtime packages that the tool ships, and that the
+standard paths, that the CycloneDX SBOM lists the runtime packages that the tool ships, that the NTIA 2021
+check report records no findings, and that the
 extraction wrote exactly one standalone SBOM of each format, named after the package, before the job
 uploads them for the release. The documentation job runs
 `dotnet fileassert --results artifacts/fileassert-build-notes.trx build-notes`, which asserts that the
@@ -76,6 +78,15 @@ dependency report generated with `--build-dependencies` lists the build-time com
 **Expected**: The package contains one `_manifest/cyclonedx_1.6/manifest.cdx.json` entry that names
 CycloneDX and the packages HelpCards, NuGet.Caching, and TestResults, and one
 `_manifest/spdx_2.3/manifest.spdx.json` entry that names SPDX-2.3.
+
+**Requirement coverage**: `NuGetCache-OTS-SbomMark`.
+
+#### SbomMark_NtiaConformance
+
+**Scenario**: After `sbommark check --profile ntia-2021`, FileAssert checks the findings report that the check
+writes.
+
+**Expected**: The report names the `ntia-2021` profile and records no findings.
 
 **Requirement coverage**: `NuGetCache-OTS-SbomMark`.
 

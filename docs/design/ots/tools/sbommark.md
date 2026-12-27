@@ -44,8 +44,9 @@ The `sbommark` command is also consumed as a dotnet tool restored from the tool 
 build job runs `dotnet sbommark --validate --results artifacts/sbommark-self-validation-{os}.trx`
 before the build. After `dotnet pack` it loops over the packages in
 `src/DemaConsulting.NuGet.CacheTool/bin/Release/*.nupkg` and, for each one, runs
-`dotnet sbommark verify <package>` and `dotnet sbommark check <package> --profile ntia-2021`, which fail
-the build on any finding. A further informational step runs
+`dotnet sbommark verify <package>` and `dotnet sbommark check <package> --profile ntia-2021 --report
+artifacts/sbommark-ntia-2021-report.md`, which fail
+the build on any finding; FileAssert then asserts that the report records no findings. A further informational step runs
 `dotnet sbommark check <package> --profile bsi-tr-03183-2` for each package and never fails the job.
 The build job then runs
 `dotnet sbommark extract <package> --output src/DemaConsulting.NuGet.CacheTool/bin/Release` for each package,

@@ -86,6 +86,7 @@ sections:
         tests:
           - SbomMarkTool_VerifyPackage
           - SbomMark_PackageSboms
+          - SbomMark_NtiaConformance
 
       - id: NuGetCache-Quality-PeerReview
         title: The repository shall generate and enforce peer-review plans and reports for all reviewable files.
