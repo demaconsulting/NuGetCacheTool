@@ -1,0 +1,33 @@
+---
+# NuGet Cache Tool Software Design Document, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+resource-path: [generated, ../images]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: design
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - nuget-cache-tool.md
+      - nuget-cache-tool/program.md
+      - nuget-cache-tool/cli.md
+      - nuget-cache-tool/cli/context.md
+      - nuget-cache-tool/cli/help-command.md
+      - nuget-cache-tool/self-test.md
+      - nuget-cache-tool/self-test/validation.md
+      - nuget-cache-tool/utilities.md
+      - nuget-cache-tool/utilities/path-helpers.md
+      - nuget-cache-tool/utilities/temporary-directory.md
+      - ots.md
+      - ots/nuget-caching.md
+      - ots/test-results.md
+      - ots/help-cards.md
+      - ots/tools/printmark.md
+      - ots/tools/sbommark.md
+      - ots/tools/sysml2tools.md
