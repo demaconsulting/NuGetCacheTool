@@ -46,19 +46,28 @@ enableGlobDot: true
 # Project-specific technical terms and tool names
 words:
   - configfile
+  - cachetool
+  - cyclonedx
   - Dema
   - DEMA
   - demaconsulting
   - distinguishability
+  - fileshare
   - lintmark
   - ncipollo
   - nestings
   - netstandard
   - Newtonsoft
+  - newpage
   - notapackage
+  - nullglob
+  - pdfa
+  - printmark
   - SARIF
   - sarif
   - Sarif
+  - sbommark
+  - sboms
   - Sensmetry
   - shopt
   - slnx
@@ -68,6 +77,7 @@ words:
   - thirdparty
   - unidirectionality
   - venv
+  - Visio
   - yamlfix
 
 # Exclude common build artifacts, dependencies, and vendored third-party code

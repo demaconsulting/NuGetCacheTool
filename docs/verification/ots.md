@@ -64,15 +64,15 @@ the test run itself.
 | CanvasNet | ots/tools/canvasnet.md |
 | FileAssert | ots/tools/fileassert.md |
 | LintMark | ots/tools/lintmark.md |
-| Pandoc | ots/tools/pandoc.md |
+| PrintMark | ots/tools/printmark.md |
 | ReqStream | ots/tools/reqstream.md |
 | ReviewMark | ots/tools/reviewmark.md |
 | SarifMark | ots/tools/sarifmark.md |
+| SbomMark | ots/tools/sbommark.md |
 | SonarMark | ots/tools/sonarmark.md |
 | SonarScanner | ots/tools/sonarscanner.md |
 | SysML2Tools | ots/tools/sysml2tools.md |
 | TextLint | ots/tools/textlint.md |
 | VersionMark | ots/tools/versionmark.md |
-| WeasyPrint | ots/tools/weasyprint.md |
 | xUnit | ots/tools/xunit.md |
 | YamlLint | ots/tools/yamllint.md |

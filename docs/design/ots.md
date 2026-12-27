@@ -23,16 +23,19 @@ exposes a minimal command-line surface (`lint`, `render`, and `query`) with no w
 required. The CI pipeline invokes `lint` and `render`; the `query` subcommand is used interactively
 by AI agents (see the `sysml2tools-query` skill) rather than by any automated pipeline step.
 
+`PrintMark` and `SbomMark` are also published by DEMA Consulting and consumed without wrapper code:
+`PrintMark` is a dotnet local tool that compiles each documentation collection to PDF, and `SbomMark` is a
+build-time MSBuild package with a companion dotnet local tool that embeds and checks the SBOMs of the package.
+
 ## Version Management Policy
 
 OTS package versions are declared as exact NuGet package references in the project file
-(`src/DemaConsulting.NuGet.CacheTool/DemaConsulting.NuGet.CacheTool.csproj`). Version information
-is managed in SBOMs outside of design documentation. Dependabot monitors published OTS packages and
-raises pull requests for version upgrades. Each upgrade pull request is evaluated against the full
-CI/CD test suite before merging; major-version upgrades additionally require a design review to
-confirm that the API surface used by the NuGet Cache Tool remains compatible.
-`DemaConsulting.HelpCards` is pinned to an exact version; upgrading it
-requires re-running the help tests and a review of its integration design.
+(`src/DemaConsulting.NuGet.CacheTool/DemaConsulting.NuGet.CacheTool.csproj`). Version information is managed in the
+SBOMs that SbomMark embeds in the package, outside of design documentation. Dependabot monitors published OTS packages
+and raises pull requests for version upgrades. Each upgrade pull request is evaluated against the full CI/CD test suite
+before merging; major-version upgrades additionally require a design review to confirm that the API surface used by the
+NuGet Cache Tool remains compatible. `DemaConsulting.HelpCards` is pinned to an exact version; upgrading it requires
+re-running the help tests and a review of its integration design.
 
 `SysML2Tools` is pinned to an exact version in `.config/dotnet-tools.json`
 (`demaconsulting.sysml2tools.tool`) and restored with `dotnet tool restore` at the start of each
@@ -106,25 +109,25 @@ directly from the units that need them. See *DemaConsulting.NuGet.Caching Integr
 OTS tools build, test, lint, and document the tool but never ship. They are installed as dotnet
 local tools from `.config/dotnet-tools.json` (xUnit as test-project packages) and are parts of the
 `Toolchain` in `docs/sysml2/model/tools.sysml`. Their requirements and verification documents are
-in `ots/tools/`; SysML2Tools, which generates the diagrams of this document, also has a design
-document there (*SysML2Tools OTS Design*):
+in `ots/tools/`; PrintMark, SbomMark, and SysML2Tools, which compile this document, embed the SBOMs, and
+generate its diagrams, also have a design document there (*PrintMark*, *SbomMark*, and *SysML2Tools OTS Design*):
 
 ![OTS Tools](ToolchainView.svg)
 
 - BuildMark — build-notes documentation tool
-- CanvasNet — diagram rendering Pandoc filter
+- CanvasNet — hero image rendering and comparison tool
 - FileAssert — document assertion tool
 - LintMark — Markdown lint and auto-fix tool
-- Pandoc — Markdown-to-HTML conversion tool
+- PrintMark — Markdown-to-PDF document compiler
 - ReqStream — requirements traceability tool
 - ReviewMark — file review enforcement tool
 - SarifMark — SARIF report conversion tool
+- SbomMark — package SBOM generation and checking tool
 - SonarMark — SonarCloud quality report tool
 - SonarScanner — SonarCloud static analysis scanner
 - SysML2Tools — architecture model validation and diagram rendering tool
 - TextLint — spell-checking tool
 - VersionMark — tool-version documentation tool
-- WeasyPrint — HTML-to-PDF conversion tool
 - xUnit — unit-testing framework
 - YamlLint — YAML lint and auto-fix tool
 

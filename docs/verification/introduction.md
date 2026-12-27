@@ -35,8 +35,8 @@ The following runtime OTS items are covered, matching the *NuGet Cache Tool Soft
 
 These runtime OTS packages ship with the tool and are called directly by its source code, so each has
 requirement-linked verification design here. The OTS tools (BuildMark, CanvasNet, FileAssert, LintMark,
-Pandoc, ReqStream, ReviewMark, SarifMark, SonarMark, SonarScanner, SysML2Tools, TextLint, VersionMark,
-WeasyPrint, xUnit, and YamlLint) never ship; they are verified by the evidence they produce in CI (their
+PrintMark, ReqStream, ReviewMark, SarifMark, SbomMark, SonarMark, SonarScanner, SysML2Tools, TextLint, VersionMark,
+xUnit, and YamlLint) never ship; they are verified by the evidence they produce in CI (their
 self-validation results, FileAssert assertions, or the test run itself), documented in *OTS Verification*
 (`docs/verification/ots.md`) and `docs/verification/ots/tools/`.
 

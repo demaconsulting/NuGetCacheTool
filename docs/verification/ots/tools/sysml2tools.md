@@ -24,9 +24,10 @@ evidence:
   `dotnet sysml2tools lint --strict-unresolved 'docs/sysml2/**/*.sysml'` against the actual
   NuGetCacheTool model and fails the build on any syntax or reference error. The
   build-docs job runs `dotnet sysml2tools render` to produce one SVG file per declared view under
-  `docs/design/generated/`. Pandoc then compiles `docs/design/*.md`, which embed those SVG files by
-  filename; if a declared view failed to render, the missing image reference would cause a broken
-  image in the compiled Design HTML and PDF. WeasyPrint renders the result to PDF. A CI build
+  `docs/design/generated/`. PrintMark then compiles `docs/design/*.md`, which embed those SVG files by
+  filename, drawing them into the PDF; if a declared view failed to render, the missing image
+  reference would cause a broken image in the compiled Design PDF, which FileAssert and
+  `printmark --strict` report. A CI build
   failure at either step is evidence that SysML2Tools did not produce the required model
   validation or diagrams against the real model.
 

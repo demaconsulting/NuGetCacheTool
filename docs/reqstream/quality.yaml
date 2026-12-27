@@ -70,6 +70,24 @@ sections:
           - SonarMark_HotSpotsRetrieval
           - SonarMark_MarkdownReportGeneration
 
+      - id: NuGetCache-Quality-PackageSbom
+        title: The tool package shall embed accurate, verifiable CycloneDX and SPDX SBOMs meeting NTIA minimum elements.
+        tags:
+          - quality
+        justification: |
+          Consumers inventory the components of a package from its SBOM, so the SBOM must describe every
+          component that the package ships. SbomMark generates the SBOMs during packing, and verifies,
+          checks, extracts, and reports them in CI. The SBOMs are consumed by package users and release
+          reviewers, not by tool callers. This grouping requirement links the SbomMark OTS requirement
+          to the quality root so it participates in orphan detection without being falsely reported as
+          disconnected from tool functionality.
+        children:
+          - NuGetCache-OTS-SbomMark
+        tests:
+          - SbomMarkTool_VerifyPackage
+          - SbomMark_PackageSboms
+          - SbomMark_NtiaConformance
+
       - id: NuGetCache-Quality-PeerReview
         title: The repository shall generate and enforce peer-review plans and reports for all reviewable files.
         tags:
@@ -85,23 +103,21 @@ sections:
           - ReviewMark_ReviewReportGeneration
 
       - id: NuGetCache-Quality-DocumentationGeneration
-        title: The repository shall generate design and build documentation in distributable HTML and PDF formats.
+        title: The repository shall generate design and build documentation in distributable PDF format.
         tags:
           - quality
         justification: |
-          Documentation generation outcomes (Pandoc HTML rendering, WeasyPrint PDF rendering,
+          Documentation generation outcomes (PrintMark PDF compilation, the CanvasNet hero image,
           and FileAssert document validation) are consumed by maintainers browsing
           documentation, not by tool callers at runtime. This requirement roots those OTS
           requirements so they are not orphaned.
         children:
-          - NuGetCache-OTS-Pandoc
-          - NuGetCache-OTS-WeasyPrint
+          - NuGetCache-OTS-PrintMark
           - NuGetCache-OTS-FileAssert
-          - NuGetCache-OTS-CanvasNet-PandocFilter
+          - NuGetCache-OTS-CanvasNet-Render
         tests:
-          - Pandoc_BuildNotesHtml
-          - Pandoc_DesignHtml
-          - WeasyPrint_BuildNotesPdf
+          - PrintMark_BuildNotesPdf
+          - PrintMark_DesignPdf
           - FileAssert_VersionDisplay
           - FileAssert_HelpDisplay
 
